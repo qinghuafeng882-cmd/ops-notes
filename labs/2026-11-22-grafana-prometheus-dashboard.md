@@ -186,4 +186,4 @@ Unit 只决定怎么展示。Apply 应用到这块面板。Save 保存整个 das
 
 - [x] D+1（11-23，1/1（合并复习，五题合计 5/5，不是本篇单独 5 题）；`grafana_can_tcp_connect_prometheus_port`）
 - [x] D+3（11-26，1/1（合并复习，六题合计 5/6，不是本篇单独 6 题）；数据源 URL 由跑在 node1 上的 Grafana 后端发起请求，因此 `localhost:9090` 指向 node1）
-- [ ] D+7（11-29）
+- [x] D+7（11-29，0.5/1（合并复习，今日到期 4 篇 4 题合计 3/4、含昨日弱项回看 6 题总计 4.5/6，不是本篇单独 6 题）；答出 SELinux 拦截及查安全日志放行，但漏了终端 `curl` 不受 `grafana_t` 域限制、`grafana_t` 缺少 `name_connect` 权及 `grafana_can_tcp_connect_prometheus_port` 布尔值要点）
