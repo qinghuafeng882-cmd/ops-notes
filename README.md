@@ -86,6 +86,7 @@
 | W9 | 11-26 | Nginx Exporter：stub_status（127.0.0.1:8008）、二进制托管（9113）、rate() QPS 与 up/nginx_up 边界 | [链接](labs/2026-11-26-nginx-prometheus-exporter.md) |
 | W9 | 11-27 | MySQL Exporter：v0.21.0 二进制托管（9104）、最小权限与 0600 凭据隔离、rate() 与 up/mysql_up 边界 | [链接](labs/2026-11-27-mysql-prometheus-exporter.md) |
 | W9 | 11-28 | W9 监控闭环收尾：Nginx/MySQL 双层告警、Grafana 四面板整合与整机重启持久性验收 | [链接](labs/2026-11-28-w9-monitoring-closure-alerts-grafana-reboot.md) |
+| W8 | 11-29 | Docker 环境准备与基础实操（Rocky 10 原生 `nftables` 后端、Namespace/cgroup、生命周期与跨机 DNAT 映射） | [链接](labs/2026-11-29-docker-install-basics.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -94,7 +95,7 @@
 | 阶段 | 计划时间 | 核心模块与交付物 | 状态 |
 |---|---|---|---|
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
-| **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 未开始 |
+| **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 进行中（已完成第 1 课：Docker 环境准备与基础实操） |
 | **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 未开始 |
 | **W12** | 12-21 ~ 01-19 | 真实面试复盘驱动，按面试反馈查漏补缺，冲刺 Offer | 未开始 |
 
@@ -107,7 +108,7 @@ RHCSA 大纲不覆盖、但运维面试常问的两块，课外单独学习，�
 | 10-22 | mdadm 搭建 RAID 5 + 热备盘，模拟坏盘、自动重建、换盘 | [链接](labs/2026-10-22-raid5-mdadm-hotspare.md) |
 | 11-04 | KVM/libvirt：嵌套虚拟化失败排查（Hyper-V 独占 AMD-V）与 TCG 方案 | [链接](labs/2026-11-04-kvm-libvirt-tcg.md) |
 
-速查表：[W1 命令行与文本处理](cheatsheets/week1-cli-text.md) · [W2 系统管理](cheatsheets/week2-sysadmin.md) · [W3 存储](cheatsheets/week3-storage.md) · [W4 网络与安全](cheatsheets/week4-network-security.md) · [W5 脚本与计划任务](cheatsheets/week5-scripts-scheduling.md) · [W6 Nginx](cheatsheets/week6-nginx.md) · [W6 MySQL](cheatsheets/week6-mysql.md) · [W7 LNMP](cheatsheets/week7-lnmp.md) · [W9 Prometheus](cheatsheets/week9-prometheus.md)
+速查表：[W1 命令行与文本处理](cheatsheets/week1-cli-text.md) · [W2 系统管理](cheatsheets/week2-sysadmin.md) · [W3 存储](cheatsheets/week3-storage.md) · [W4 网络与安全](cheatsheets/week4-network-security.md) · [W5 脚本与计划任务](cheatsheets/week5-scripts-scheduling.md) · [W6 Nginx](cheatsheets/week6-nginx.md) · [W6 MySQL](cheatsheets/week6-mysql.md) · [W7 LNMP](cheatsheets/week7-lnmp.md) · [W8 Docker 与 Ansible](cheatsheets/week8-docker-ansible.md) · [W9 Prometheus](cheatsheets/week9-prometheus.md)
 
 ## 日常用法
 
