@@ -17,4 +17,15 @@
 
 - **底层三件套**：`Namespace` 隔离进程/网络等视野、`cgroup` 限制 CPU/内存资源、`OverlayFS` 分层复用只读镜像（`Already exists`）+ 顶部薄可写层；**容器共享宿主机 Linux 内核**，不各自运行独立内核。
 - **关键细节**：`sysctl --system` 是从配置目录**加载应用进内核**再回显，纯读取用 `sysctl net.ipv4.ip_forward`；Alpine BusyBox `ip` 不支持 `-br`；Docker CE 默认未开 `"selinux-enabled": true` 时容器跑在 `spc_t` 域；`-p 8080:80` 在 `ip docker-bridges` 写规则直接放行外部访问，即使 `firewalld` 未放行 `8080/tcp` 也可跨机访问（仅本机用需写 `-p 127.0.0.1:8080:80`）。
-- **未验证**：`node2` 整机重启后 `docker.service` 与 `ip_forward` 持久性尚未 `reboot` 验证。
+- **未验证**：`node2` 整机重启后 `docker.service` 与 `ip_forward` 持久性尚未单独 `reboot` 验证（11-30 开机基线检查确认 `docker`/`containerd` 均为 `active` 且 `net.ipv4.ip_forward = 1`）。
+
+## Dockerfile、数据卷与自定义网络（11-30，node2）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 构建镜像与缓存 | `sudo docker build -t my-web:v1 .`；变动低（`RUN`）放前、高频变动（`COPY`）放后可命中 `CACHED`；`EXPOSE 80` 仅声明不自动映射端口 |
+| 排除打包文件 | `.dockerignore` 写 `*.log` 等（用 `COPY .` 时留意 `Dockerfile`/`.dockerignore` 自身也会被拷入，除非也排除） |
+| 命名卷（`Volume`） | `sudo docker volume create web-vol`；`-v web-vol:/usr/share/nginx/html`；删容器后数据保留，**首次空卷自动初始化镜像原目录文件** |
+| 绑定挂载（`Bind Mount`） | `-v ~/docker-lab2/bind-site:/usr/share/nginx/html`；**直接覆盖遮蔽容器原目录**（宿主机空目录会让容器内变空、Nginx 报 `403`），宿主机修改即时生效 |
+| 自定义网络与 DNS | `sudo docker network create app-net`；`--network app-net` 下容器 `/etc/resolv.conf` 含 `nameserver 127.0.0.11`，可直接用容器名互通；默认 `docker0` 无 `127.0.0.11` 且与自定义网络隔离 |
+| 清理卷与网络 | `sudo docker network rm app-net`、`sudo docker volume rm web-vol` |
