@@ -29,3 +29,18 @@
 | 绑定挂载（`Bind Mount`） | `-v ~/docker-lab2/bind-site:/usr/share/nginx/html`；**直接覆盖遮蔽容器原目录**（宿主机空目录会让容器内变空、Nginx 报 `403`），宿主机修改即时生效 |
 | 自定义网络与 DNS | `sudo docker network create app-net`；`--network app-net` 下容器 `/etc/resolv.conf` 含 `nameserver 127.0.0.11`，可直接用容器名互通；默认 `docker0` 无 `127.0.0.11` 且与自定义网络隔离 |
 | 清理卷与网络 | `sudo docker network rm app-net`、`sudo docker volume rm web-vol` |
+
+## Docker Compose 多容器编排（12-01，node2）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 配置与变量校验 | `sudo docker compose config`（合并 `.env` 与 `compose.yaml` 并校验语法，类似 `nginx -t`；现代规范不写顶层 `version:`） |
+| 强制重构建并后台启动 | `sudo docker compose up -d --build`（改了源码或 `Dockerfile` 后**必须**加 `--build`，否则本地已有镜像时直接复用旧镜像） |
+| 仅查本项目容器 / 聚合日志 | `sudo docker compose ps`、`sudo docker compose ps -a`、`sudo docker compose logs --tail=10 [服务名]` |
+| 按服务名进容器 | `sudo docker compose exec web getent hosts api redis`（无需记全名 `docker-lab3-web-1`） |
+| 单服务启停（故障模拟） | `sudo docker compose stop redis` / `sudo docker compose start redis`（容器停止后内嵌 DNS `127.0.0.11` 会立刻注销其域名记录，报错 `Name does not resolve`） |
+| 下线留卷 vs 连卷销毁 | `sudo docker compose down`（删容器与默认网络，**保留 Named Volume**）；`sudo docker compose down -v`（**连命名卷一起删**，高危） |
+
+- **依赖就绪写法**：`depends_on` 长语法配 `condition: service_healthy`，配合被依赖方的 `healthcheck`（`test`、`interval`、`timeout`、`retries`、`start_period` 启动宽限期内失败不计入重试）。
+- **YAML 与映射细节**：多行列表**每一项**都必须写 `- `（仅同一对象内对齐属性不写）；冒号左边永远是宿主机侧/卷名，右边是容器内部目录（如 `- redis-data:/data`）；命名卷必须在顶层 `volumes:` 声明，Bind Mount 单文件可加 `:ro` 只读；`ports` 建议加引号（`- "${WEB_PORT}:80"`），长格式中 `target` 为整数、`published` 为字符串。
+- **信号与退出**：用 Exec 数组写 `command: ["redis-server", "--appendonly", "yes"]` 可让主进程直接当 `PID 1` 秒响应 `SIGTERM`；未响应 `SIGTERM` 的进程会等满 `10s` 宽限期再被 `SIGKILL`。
