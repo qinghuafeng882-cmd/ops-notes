@@ -44,3 +44,18 @@
 - **依赖就绪写法**：`depends_on` 长语法配 `condition: service_healthy`，配合被依赖方的 `healthcheck`（`test`、`interval`、`timeout`、`retries`、`start_period` 启动宽限期内失败不计入重试）。
 - **YAML 与映射细节**：多行列表**每一项**都必须写 `- `（仅同一对象内对齐属性不写）；冒号左边永远是宿主机侧/卷名，右边是容器内部目录（如 `- redis-data:/data`）；命名卷必须在顶层 `volumes:` 声明，Bind Mount 单文件可加 `:ro` 只读；`ports` 建议加引号（`- "${WEB_PORT}:80"`），长格式中 `target` 为整数、`published` 为字符串。
 - **信号与退出**：用 Exec 数组写 `command: ["redis-server", "--appendonly", "yes"]` 可让主进程直接当 `PID 1` 秒响应 `SIGTERM`；未响应 `SIGTERM` 的进程会等满 `10s` 宽限期再被 `SIGKILL`。
+
+## Ansible 基础、Inventory 与 Playbook（12-02，node1 → node2）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 安装核心引擎（Rocky 10） | `sudo dnf install ansible-core`（AppStream 自带 `2.16.19`，含 `python3-jinja2`；EPEL 拆出 `ansible-collection-ansible-posix` 等独立集合包） |
+| 检查生效配置 / 改过项 | `ansible --version`、`ansible-config dump --only-changed`（优先级：`ANSIBLE_CONFIG` > `./ansible.cfg` > `~/.ansible.cfg` > `/etc/ansible/ansible.cfg`） |
+| 检查清单树与变量 | `ansible-inventory --graph --vars` |
+| `Ad-Hoc` 探测与模块对照 | `ansible lab -m ansible.builtin.ping`（走 SSH+Python，非 ICMP）；省略 `-m` 默认 `command`（不经 Shell、不支持 `\|` / `>`）；`ansible web -m ansible.builtin.shell -a '...'`（走 `/bin/sh -c`；`command`/`shell` 即使只读也报 `CHANGED`） |
+| 校验、预演与提权执行 | `ansible-playbook --syntax-check site.yml`、`ansible-playbook --check --diff -K site.yml`、`ansible-playbook -K site.yml`（`-K` 交互输 `sudo` 密码） |
+
+- **无代理与 Python 依赖**：Push 模型无需在受管机装守护进程，但常规 Linux 模块需受管机有 Python；`ansible.builtin.raw` 与网络设备模块除外。
+- **INI 清单常用写法**：`node1 ansible_connection=local`（本地进程执行，不走 SSH）；`[lab:children]` 合并子组；`[web:vars]` 用 `key=value` 写组变量。
+- **Playbook 避坑**：模块推荐写 FQCN（如 `ansible.builtin.dnf`）；YAML 值以 `{{` 开头或为 Unix 权限（`"0755"` / `"0644"`）必须加引号，布尔值（`true`）与端口数字不加引号；`content: |` 保留多行换行；`state: present` 装包不乱升级、`state: absent` 声明式删除。
+- **Handlers 与 Recap**：`notify: Reload nginx` 须与 `handlers` 名完全一致，仅当配置任务为 `changed` 时才触发；`PLAY RECAP` 的 `ok` 包含 `changed` 步数；`--check` 前提是父目录已存在（否则首次新建目录内的 `template` 预演会报错）。
