@@ -276,6 +276,6 @@ ansible web -m ansible.builtin.shell -a 'ls -la /etc/nginx/conf.d; ss -lnt | gre
 
 起算日是 12-02。
 
-- [ ] D+1（12-03）
+- [x] D+1（12-03，2/2（合并复习，六题合计 5.5/6，不是本篇单独 6 题）；答对 `~` 无 `ansible.cfg` 回退读 `/etc/ansible/ansible.cfg` 致找不到 `web` 组（已顺带厘清定义主机组的是其默认指向的 `/etc/ansible/hosts`），以及省略 `-m` 默认 `command` 不经 Shell 解析管道 `|`）
 - [ ] D+3（12-05）
 - [ ] D+7（12-09）
