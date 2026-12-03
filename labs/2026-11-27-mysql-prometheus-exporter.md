@@ -212,4 +212,4 @@ curl -fsS --get 'http://localhost:9090/api/v1/query' --data-urlencode 'query=mys
 
 - [x] D+1（11-28，2/2（合并复习，今日到期 5 篇 6 题合计 5/6、含 11-20 弱项回看 7 题总计 6/7，不是本篇单独 7 题）；完整写出 `rate(mysql_global_status_slow_queries{job="mysql"}[1m])` 并讲清 `Requires=` 导致 Exporter 被停、`up=0` 而 `mysql_up` 断采无新 `0` 样本；顺带提醒 unit 名为连字符 `mysqld-exporter.service`）
 - [x] D+3（11-30，1/1（合并复习，六题合计 6/6，不是本篇单独 6 题）；`Requires=mysqld.service` 会导致 MySQL 挂掉时连带停掉 Exporter 使监控告警失灵）
-- [ ] D+7（12-04）
+- [x] D+7（12-04，1.5/2（合并复习，三篇六题合计 5.5/6，不是本篇单独 6 题）；顺带复测 `11-26` D+7 遗留点并完整写出 `rate(mysql_global_status_queries{job="mysql"}[1m])`；第 6 题答出 `ExecStart` 传密码会暴露凭据但未点明 `ps` 进程列表及 unit 文件对普通用户可读的具体暴露面）
