@@ -59,3 +59,18 @@
 - **INI 清单常用写法**：`node1 ansible_connection=local`（本地进程执行，不走 SSH）；`[lab:children]` 合并子组；`[web:vars]` 用 `key=value` 写组变量。
 - **Playbook 避坑**：模块推荐写 FQCN（如 `ansible.builtin.dnf`）；YAML 值以 `{{` 开头或为 Unix 权限（`"0755"` / `"0644"`）必须加引号，布尔值（`true`）与端口数字不加引号；`content: |` 保留多行换行；`state: present` 装包不乱升级、`state: absent` 声明式删除。
 - **Handlers 与 Recap**：`notify: Reload nginx` 须与 `handlers` 名完全一致，仅当配置任务为 `changed` 时才触发；`PLAY RECAP` 的 `ok` 包含 `changed` 步数；`--check` 前提是父目录已存在（否则首次新建目录内的 `template` 预演会报错）。
+
+## Ansible 进阶：变量、流程控制、Vault 与 Roles（12-03，node1 → node2）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 验证变量解析树 | `ansible-inventory --graph --vars`（同级目录下加载 `group_vars/all.yml`、`group_vars/<组>.yml`、`host_vars/<主机>.yml`） |
+| 命令行最高优先级传参 | `ansible-playbook role_demo.yml -e "node_role=canary"`（`-e` / `--extra-vars` 覆盖一切清单/Play/Role 变量） |
+| 静态加密与查看密文 | `ansible-vault encrypt secrets.yml`、`ansible-vault view secrets.yml`（`AES-256`，密文头 `$ANSIBLE_VAULT;1.1;AES256`） |
+| 交互式输入 Vault 密码执行 | `ansible-playbook --ask-vault-pass secrets_play.yml`（自动化用 `--vault-password-file <0600文件>`；拼写注意 `vault` 不是 `valut`） |
+| 初始化标准 Role 骨架 | `ansible-galaxy role init roles/<角色名>`（`roles/` 下每个直接子目录即一个 Role） |
+
+- **变量优先级简序（由低到高）**：`roles/*/defaults/main.yml` < `inventory` 组变量 < `group_vars/all` < `group_vars/<组>` < `host_vars/<主机>` < `ansible_facts` < Play `vars:` / `vars_files:` < `roles/*/vars/main.yml` < 命令行 **`-e`**。
+- **流程控制（`loop` / `register` / `when`）**：`loop` 配合 `{{ item }}` 批量循环；`register` 捕获输出与 `rc`；`when:` 后直接写表达式**不加 `{{ }}`**，多行列表为逻辑与（AND），不满足报蓝色 `skipping`（不计入 `PLAY RECAP` 的 `ok`）；只读 `command`/`shell` 配 `changed_when: false` 避免误报黄，预期非零退出配 `failed_when: false` 防中断。
+- **Vault + `no_log: true` 双层保护**：Vault 只保磁盘静态密文，运行期需在关键任务加 `no_log: true`，避免 `-v` 或报错泄露明文参数（屏蔽输出为 `censored`）。
+- **Roles 目录写法**：`tasks/main.yml` 与 `handlers/main.yml` 直接以 `- name:` 列表开头（不写 `hosts:`/`tasks:`/`handlers:`）；`template` 写 `src: banner.j2` 自动从本 Role 的 `templates/` 读取；`defaults/main.yml` 留给外部覆盖，`vars/main.yml` 为高优先级常量。
