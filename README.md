@@ -91,6 +91,7 @@
 | W8 | 12-01 | Docker Compose 多容器编排：`compose.yaml`、`.env`、`healthcheck` 依赖就绪、`down` vs `down -v` | [链接](labs/2026-12-01-docker-compose.md) |
 | W8 | 12-02 | Ansible（一）：架构、`ansible.cfg`、Inventory 分组、`Ad-Hoc` 与 Playbook / Handlers 实战 | [链接](labs/2026-12-02-ansible-inventory-playbook.md) |
 | W8 | 12-03 | Ansible（二）：`group_vars`/`host_vars`、`-e` 优先级、`loop`/`register`/`when`、Vault/`no_log` 与 Roles | [链接](labs/2026-12-03-ansible-vars-flow-vault-roles.md) |
+| W8 | 12-04 | W8 综合复盘验收：Ansible 联动 Compose 与 `node2` 整机重启持久性 | [链接](labs/2026-12-04-w8-closure-ansible-compose-reboot.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -99,7 +100,7 @@
 | 阶段 | 计划时间 | 核心模块与交付物 | 状态 |
 |---|---|---|---|
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
-| **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 进行中（已完成全部 5 课：Docker 基础、Dockerfile/卷/网络、Compose 多容器编排、Ansible 基础/Inventory/Playbook、Ansible 进阶变量/流程控制/Vault/Roles；待做 W8 综合复盘与 `node2` 重启持久性验收） |
+| **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 已完成（5 门核心课 + `12-04` 综合复盘实战与 `node2` 重启持久性验收全部通过） |
 | **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 未开始 |
 | **W12** | 12-21 ~ 01-19 | 真实面试复盘驱动，按面试反馈查漏补缺，冲刺 Offer | 未开始 |
 

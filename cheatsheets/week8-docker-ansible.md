@@ -17,7 +17,7 @@
 
 - **底层三件套**：`Namespace` 隔离进程/网络等视野、`cgroup` 限制 CPU/内存资源、`OverlayFS` 分层复用只读镜像（`Already exists`）+ 顶部薄可写层；**容器共享宿主机 Linux 内核**，不各自运行独立内核。
 - **关键细节**：`sysctl --system` 是从配置目录**加载应用进内核**再回显，纯读取用 `sysctl net.ipv4.ip_forward`；Alpine BusyBox `ip` 不支持 `-br`；Docker CE 默认未开 `"selinux-enabled": true` 时容器跑在 `spc_t` 域；`-p 8080:80` 在 `ip docker-bridges` 写规则直接放行外部访问，即使 `firewalld` 未放行 `8080/tcp` 也可跨机访问（仅本机用需写 `-p 127.0.0.1:8080:80`）。
-- **未验证**：`node2` 整机重启后 `docker.service` 与 `ip_forward` 持久性尚未单独 `reboot` 验证（11-30 开机基线检查确认 `docker`/`containerd` 均为 `active` 且 `net.ipv4.ip_forward = 1`）。
+- **重启持久性（已于 `12-04` W8 收尾验收实证）**：`node2` 整机 `sudo reboot` 后，`docker.service`（`enabled`）自动依赖拉起 `containerd.service`（虽为 `disabled` 仍变为 `active`），`/etc/sysctl.d/99-docker-ipforward.conf` 维持 `net.ipv4.ip_forward = 1`，原生 `nftables` 自动重建 `table ip docker-bridges`。
 
 ## Dockerfile、数据卷与自定义网络（11-30，node2）
 
@@ -74,3 +74,14 @@
 - **流程控制（`loop` / `register` / `when`）**：`loop` 配合 `{{ item }}` 批量循环；`register` 捕获输出与 `rc`；`when:` 后直接写表达式**不加 `{{ }}`**，多行列表为逻辑与（AND），不满足报蓝色 `skipping`（不计入 `PLAY RECAP` 的 `ok`）；只读 `command`/`shell` 配 `changed_when: false` 避免误报黄，预期非零退出配 `failed_when: false` 防中断。
 - **Vault + `no_log: true` 双层保护**：Vault 只保磁盘静态密文，运行期需在关键任务加 `no_log: true`，避免 `-v` 或报错泄露明文参数（屏蔽输出为 `censored`）。
 - **Roles 目录写法**：`tasks/main.yml` 与 `handlers/main.yml` 直接以 `- name:` 列表开头（不写 `hosts:`/`tasks:`/`handlers:`）；`template` 写 `src: banner.j2` 自动从本 Role 的 `templates/` 读取；`defaults/main.yml` 留给外部覆盖，`vars/main.yml` 为高优先级常量。
+
+## W8 综合复盘与 `node2` 重启持久性验收（12-04，node1 → node2）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 切目录执行命令（不走 Shell） | `ansible.builtin.command` 用 `cmd:` 配合 `chdir: /opt/w8-verify`（不写 `cd &&`） |
+| 只读检测文件是否存在 | `ansible.builtin.stat` + `register: compose_file` + `when: compose_file.stat.exists`（`stat` 天生返回 `ok`，无需 `changed_when: false`） |
+| 跨目录操作 Compose 栈 | `sudo docker compose -f /opt/w8-verify/compose.yaml ps`（`-f` / `--file` 指定配置路径） |
+| 精简输出容器 ID 判空 | `docker compose ps -q` 配合 `changed_when: false` 与 `when: stack_ps.stdout == ""` 保持重跑幂等 |
+
+- **整机重启持久性结论（`node2` `sudo reboot` 实证）**：`docker.service`（`enabled`）开机后自动依赖拉起 `containerd.service`（即使其为 `disabled`）；`net.ipv4.ip_forward = 1` 与原生 `nftables`（`table ip docker-bridges`）自动恢复；`restart: unless-stopped` 容器自愈恢复 `healthy` 且命名卷留存；原有 `80`/`8088` Nginx 与 `9100` `node_exporter`（及 `firewalld` 富规则）全自动恢复被 `node1` 采集。
