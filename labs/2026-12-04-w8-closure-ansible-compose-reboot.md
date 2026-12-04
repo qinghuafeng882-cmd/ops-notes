@@ -234,6 +234,6 @@ sudo docker ps -a && sudo docker volume ls && ls -ld /opt/w8-verify 2>/dev/null 
 
 起算日是 12-04。
 
-- [ ] D+1（12-05）
+- [x] D+1（12-05，3/3（合并复习，另含 `11-27` D+7 弱项回看 `1/1` 共六题合计 `6/6`，不是本篇单独 `6` 题）；攻克昨日薄弱点：`Bind Mount` 直接映射宿主机目录而非容器 `OverlayFS` 可写层、`net.ipv4.ip_forward = 0` 阻断宿主机与 Docker 网桥间的转发使 `nftables` DNAT 流量无法进入网桥，并答对 `stat` 只读元数据模块无需 `changed_when: false`；顺带攻克 `ExecStart` 明文密码通过 `ps` 进程列表与 unit 文件对普通用户可读的两处暴露面）
 - [ ] D+3（12-07）
 - [ ] D+7（12-11）
