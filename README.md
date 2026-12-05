@@ -92,6 +92,7 @@
 | W8 | 12-02 | Ansible（一）：架构、`ansible.cfg`、Inventory 分组、`Ad-Hoc` 与 Playbook / Handlers 实战 | [链接](labs/2026-12-02-ansible-inventory-playbook.md) |
 | W8 | 12-03 | Ansible（二）：`group_vars`/`host_vars`、`-e` 优先级、`loop`/`register`/`when`、Vault/`no_log` 与 Roles | [链接](labs/2026-12-03-ansible-vars-flow-vault-roles.md) |
 | W8 | 12-04 | W8 综合复盘验收：Ansible 联动 Compose 与 `node2` 整机重启持久性 | [链接](labs/2026-12-04-w8-closure-ansible-compose-reboot.md) |
+| W10 | 12-05 | 轻量 K8s（k3s）（一）：核心架构、Rocky 10 适配安装、`KUBECONFIG` 隔离与首个 `Pod` 实战 | [链接](labs/2026-12-05-k3s-architecture-install-first-pod.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -101,7 +102,7 @@
 |---|---|---|---|
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
 | **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 已完成（5 门核心课 + `12-04` 综合复盘实战与 `node2` 重启持久性验收全部通过） |
-| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 未开始 |
+| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 K3s 第 1 课：架构原理、`node2` 单节点 `3GB`/`1 vCPU` 适配安装、`KUBECONFIG` 隔离与首个 `Pod` 验证） |
 | **W12** | 12-21 ~ 01-19 | 真实面试复盘驱动，按面试反馈查漏补缺，冲刺 Offer | 未开始 |
 
 ## 补缺口小课：RAID 与虚拟化
@@ -113,7 +114,7 @@ RHCSA 大纲不覆盖、但运维面试常问的两块，课外单独学习，�
 | 10-22 | mdadm 搭建 RAID 5 + 热备盘，模拟坏盘、自动重建、换盘 | [链接](labs/2026-10-22-raid5-mdadm-hotspare.md) |
 | 11-04 | KVM/libvirt：嵌套虚拟化失败排查（Hyper-V 独占 AMD-V）与 TCG 方案 | [链接](labs/2026-11-04-kvm-libvirt-tcg.md) |
 
-速查表：[W1 命令行与文本处理](cheatsheets/week1-cli-text.md) · [W2 系统管理](cheatsheets/week2-sysadmin.md) · [W3 存储](cheatsheets/week3-storage.md) · [W4 网络与安全](cheatsheets/week4-network-security.md) · [W5 脚本与计划任务](cheatsheets/week5-scripts-scheduling.md) · [W6 Nginx](cheatsheets/week6-nginx.md) · [W6 MySQL](cheatsheets/week6-mysql.md) · [W7 LNMP](cheatsheets/week7-lnmp.md) · [W8 Docker 与 Ansible](cheatsheets/week8-docker-ansible.md) · [W9 Prometheus](cheatsheets/week9-prometheus.md)
+速查表：[W1 命令行与文本处理](cheatsheets/week1-cli-text.md) · [W2 系统管理](cheatsheets/week2-sysadmin.md) · [W3 存储](cheatsheets/week3-storage.md) · [W4 网络与安全](cheatsheets/week4-network-security.md) · [W5 脚本与计划任务](cheatsheets/week5-scripts-scheduling.md) · [W6 Nginx](cheatsheets/week6-nginx.md) · [W6 MySQL](cheatsheets/week6-mysql.md) · [W7 LNMP](cheatsheets/week7-lnmp.md) · [W8 Docker 与 Ansible](cheatsheets/week8-docker-ansible.md) · [W9 Prometheus](cheatsheets/week9-prometheus.md) · [W10 轻量 K8s（k3s）](cheatsheets/week10-k3s.md)
 
 ## 日常用法
 
