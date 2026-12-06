@@ -18,3 +18,23 @@
 - **双容器运行时与 SELinux 隔离**：K3s 内嵌 `containerd`（`/run/k3s/containerd/containerd.sock`），与 Docker CE（`/run/containerd/containerd.sock`）完全隔离（`docker ps` 看不到 K3s Pod）；开启 `selinux: true` 后 Pod 运行在 `container_t:s0:cX,cY` 域（宿主 Nginx 为 `httpd_t`）。
 - **端口冲突边界**：禁用 `traefik` 是为避让宿主机 `nginx` 的 `80` 端口；若未禁用且端口被占，冲突的是 Traefik 入口组件 Pod 起不来，`k3s` 主服务本身不会因此启动失败。
 - **排障记忆（VirtualBox NEM 绿色乌龟模式）**：`evm: HMAC attrs: 0x1` 仅是早期最后一行正常安全日志而非报错本身；在 Windows Hyper-V 接管（`NEM`）下，避开 `4096 MB` 边界（改 `3072 MB`）并保持 `1 vCPU` 可稳定启动并自愈运行 `k3s`。
+
+## Deployment 滚动更新/回滚与 Service 暴露（12-06，node2 + node1）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 查看三层控制对象（按标签过滤） | `kubectl get deploy,rs,pods -l app=web -o wide` |
+| 等待 `Deployment` 发布就绪 | `kubectl rollout status deployment/web-deploy --timeout=90s` |
+| 命令式扩缩容（注意与 YAML 漂移） | `kubectl scale deployment/web-deploy --replicas=3` |
+| 记录变更原因并滚动更新镜像 | `kubectl annotate deployment/web-deploy kubernetes.io/change-cause="..." --overwrite` 后 `kubectl set image deployment/web-deploy web=nginx:alpine`（`--record` 在新版已移除） |
+| 查看版本历史与具体版模板 | `kubectl rollout history deployment/web-deploy`、`kubectl rollout history deployment/web-deploy --revision=1` |
+| 一键回滚（或指定版本） | `kubectl rollout undo deployment/web-deploy`（`--to-revision=<N>`）；回滚后须同步本地/Git YAML 防 `apply` 漂移 |
+| 查看 `Service` 与后端 `Endpoints` | `kubectl get svc,endpoints web-svc -o wide`、`kubectl describe svc web-svc`、`kubectl get endpointslices` |
+| 多副本日志聚合追踪分发 | `kubectl logs -l app=web --prefix --tail=5` |
+| 排查 `NodePort` 内核转发链 | `sudo nft list ruleset \| grep -E -B 1 -A 2 '30080\|KUBE-NODEPORTS'`、`sudo nft list chain inet firewalld filter_FORWARD` |
+
+- **三层控制与 YAML 铁律**：`Deployment`（`apps/v1`）管多版本 `ReplicaSet`（命名后缀为 `pod-template-hash`），`RS` 维持期望 `Pod` 数；`spec.selector.matchLabels` 必须匹配 `spec.template.metadata.labels`，否则 `apply` 提交阶段直接报错拒绝。
+- **滚动策略默认值**：`RollingUpdate` 默认 `maxSurge: 25%`（向上取整）与 `maxUnavailable: 25%`（向下取整），`revisionHistoryLimit` 默认 `10`（旧 `RS` 缩为 `0` 后保留，回滚时复用拉起且版本号继续递增）。
+- **`Service`（`v1`）写法与三端口**：`Service` 直接在 `spec.selector` 下写标签键值对（**无 `matchLabels` 一层**）；`nodePort`（外部访问节点端口，默认 `30000–32767`）→ `port`（集群内 `ClusterIP` 端口）→ `targetPort`（后端 `Pod` 容器监听端口）。
+- **`ClusterIP` 与 `CoreDNS` 边界**：`ClusterIP`（`10.43.0.0/16`）仅集群内可达，但集群内 `Pod` 才由 `kubelet` 注入 `/etc/resolv.conf`（`nameserver 10.43.0.10`，`search default.svc.cluster.local ...`）可解析 `http://web-svc`；宿主机 Shell 走本地 DNS 不可直接解析。
+- **`NodePort` 无监听套接字与 `firewalld` 路径**：`k3s` `kube-proxy`（`iptables-nft`）不在用户态 `bind` 端口（`ss -lntup` 搜不到 `30080`），而是在 `PREROUTING` `KUBE-NODEPORTS` 直接 `DNAT` 到 `Pod` IP 后转走 `filter_FORWARD`，在 Rocky 10 上命中 `inet firewalld` `filter_FORWARD` 默认 `ct status dnat accept` 放行。
