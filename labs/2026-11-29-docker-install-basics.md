@@ -192,4 +192,4 @@ sudo docker ps -a                              # 已清空
 
 - [x] D+1（11-30，2/2（合并复习，六题合计 6/6，不是本篇单独 6 题）；补齐 `net.ipv4.ip_forward=0` 同时阻断跨机 `-p` 入站转发，以及 `docker` 组等价 `root` 权限）
 - [x] D+3（12-02，1/1（合并复习，六题合计 5.5/6，不是本篇单独 6 题）；答对 `-p` 由 Docker 在底层 `nftables` 自动写放行/映射规则，补充点明 `ip docker-bridges` DNAT 绕过 `firewalld` 及仅本机需写 `127.0.0.1:`）
-- [ ] D+7（12-06）
+- [x] D+7（12-06，1/1（合并复习，六题合计 5.5/6，不是本篇单独 6 题）；答对 Rocky 10 下 Docker 首次启动报 `INVALID_IPV: 'ipv4'` 的根因：`dockerd` 默认用 `iptables` 后端而 Rocky 10 默认用 `nftables`（可补充点明 `firewalld` 且默认未装 `iptables-nft`））

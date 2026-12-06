@@ -298,5 +298,5 @@ ansible lab -m ansible.builtin.shell -a 'test ! -e /tmp/ansible-flow && echo cle
 起算日是 12-03。
 
 - [x] D+1（12-04，3/3（合并复习，三篇六题合计 5.5/6，不是本篇单独 6 题）；复测攻克昨日卡点：准确写出命令行覆盖 `-e "node_role=canary"` 与 `--ask-vault-pass` 正确拼写，并答对 `when` 多行列表为逻辑与（AND））
-- [ ] D+3（12-06）
+- [x] D+3（12-06，2/2（合并复习，六题合计 5.5/6，不是本篇单独 6 题）；答对 `roles/*/vars/main.yml` 优先级高于 `group_vars/web.yml`（`internal` 覆盖 `staging`），以及只读 `command` 模块默认保守记 `changed` 需加 `changed_when: false`）
 - [ ] D+7（12-10）
