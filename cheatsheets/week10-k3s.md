@@ -38,3 +38,19 @@
 - **`Service`（`v1`）写法与三端口**：`Service` 直接在 `spec.selector` 下写标签键值对（**无 `matchLabels` 一层**）；`nodePort`（外部访问节点端口，默认 `30000–32767`）→ `port`（集群内 `ClusterIP` 端口）→ `targetPort`（后端 `Pod` 容器监听端口）。
 - **`ClusterIP` 与 `CoreDNS` 边界**：`ClusterIP`（`10.43.0.0/16`）仅集群内可达，但集群内 `Pod` 才由 `kubelet` 注入 `/etc/resolv.conf`（`nameserver 10.43.0.10`，`search default.svc.cluster.local ...`）可解析 `http://web-svc`；宿主机 Shell 走本地 DNS 不可直接解析。
 - **`NodePort` 无监听套接字与 `firewalld` 路径**：`k3s` `kube-proxy`（`iptables-nft`）不在用户态 `bind` 端口（`ss -lntup` 搜不到 `30080`），而是在 `PREROUTING` `KUBE-NODEPORTS` 直接 `DNAT` 到 `Pod` IP 后转走 `filter_FORWARD`，在 Rocky 10 上命中 `inet firewalld` `filter_FORWARD` 默认 `ct status dnat accept` 放行。
+
+## ConfigMap / Secret、探针与 Pod 典型故障排查（12-07 ~ 12-08，node2）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 查 `Secret` 与本地解码核验 | `kubectl get secret db-secret -o yaml`、`echo '<Base64串>' \| base64 -d; echo` |
+| 按 Deployment 直连容器巡检 | `kubectl exec deploy/app-deploy -- sh -c '...'`（免去复制随机 Pod 后缀） |
+| 查真实就绪摘流状态 | `kubectl get endpointslices -l kubernetes.io/service-name=<svc> -o yaml`（核对 `conditions.ready`） |
+| 查 `State`/`Last State` 与退出码 | `kubectl describe pod <名> \| grep -A 12 'State:'`、`kubectl describe pod <名> \| tail -n 15` |
+| 查崩溃容器日志（两种时机） | `kubectl logs <pod> --previous`（未回收旧实例）；已处于 `Terminated` 且旧实例被回收时直接 `kubectl logs <pod>` |
+| 查节点落盘 CRI 日志 | `sudo sh -c 'cat /var/log/pods/<ns>_<pod>_*/<容器>/*.log'`（`/var/log/pods` 为 `0750 root:root`，通配符须包进 `sudo sh -c`） |
+
+- **`Secret` 安全真相**：`stringData` 提交后自动转为 `Base64` 存入 `data:`（且 `last-applied-configuration` 注解也会留存提交快照）；`Base64` 是编码不是加密，真正防泄露靠 `RBAC` 与静态落盘加密。
+- **三种配置注入边界**：`envFrom`/`env` 在启动时注入、**不热更新**；`volumes` + `volumeMounts` 整目录挂载通过 `..data` 符号链接原子切换**自动热更新文件**（但会遮蔽原目录）；`subPath` 挂单文件不遮蔽目录，但绕过 `..data` **不会热更新**。
+- **`readinessProbe` vs `livenessProbe`**：前者管流量（失败只把 `READY` 变 `0/1` 与 `EndpointSlice` `ready: false`，`RESTARTS` 为 `0`）；后者管重启（连续失败由 `kubelet` 杀掉并原地重建容器，`RESTARTS +1`，Pod 名与 IP 因 `pause` 沙箱保留而**不漂移**；Nginx 收 `SIGTERM` 退出码可为 `0`/`Completed`，根因看 `Events`）。
+- **4 类故障定位口诀**：`Pending`（调度资源/条件不足）→ `CreateContainerConfigError`（缺 `ConfigMap`/`Secret`）→ `ErrImagePull`/`ImagePullBackOff`（拉镜像失败退避）→ `CrashLoopBackOff`（启动即崩退避，看 `logs`/`Exit Code`/`Events`）。
