@@ -194,5 +194,5 @@ K3s 默认自带的 Traefik 入口控制器会试图在宿主机绑定 `80`（�
 起算日是 12-05。
 
 - [x] D+1（12-06，2.5/3（合并复习，六题合计 5.5/6，不是本篇单独 6 题）；重点攻克上次边界盲区：答对不禁用 `traefik` 时起不来的是 `traefik` 组件而非 `k3s` 主服务，并答对 `node-ip` 避让 VirtualBox NAT 地址；扣分点：将 `containerd` 误拼为 `contaired`（独立运行时原理正确））
-- [ ] D+3（12-08）
+- [x] D+3（12-08，1/1（合并复习，五篇六题合计 4.5/6，不是本篇单独 6 题）；攻克上次拼写扣分点，准确写出 `containerd` 及 Docker（`/run/containerd/containerd.sock`）与 K3s（`/run/k3s/containerd/containerd.sock`）独立容器运行时隔离机制）
 - [ ] D+7（12-12）
