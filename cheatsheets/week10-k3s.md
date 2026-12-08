@@ -54,3 +54,18 @@
 - **三种配置注入边界**：`envFrom`/`env` 在启动时注入、**不热更新**；`volumes` + `volumeMounts` 整目录挂载通过 `..data` 符号链接原子切换**自动热更新文件**（但会遮蔽原目录）；`subPath` 挂单文件不遮蔽目录，但绕过 `..data` **不会热更新**。
 - **`readinessProbe` vs `livenessProbe`**：前者管流量（失败只把 `READY` 变 `0/1` 与 `EndpointSlice` `ready: false`，`RESTARTS` 为 `0`）；后者管重启（连续失败由 `kubelet` 杀掉并原地重建容器，`RESTARTS +1`，Pod 名与 IP 因 `pause` 沙箱保留而**不漂移**；Nginx 收 `SIGTERM` 退出码可为 `0`/`Completed`，根因看 `Events`）。
 - **4 类故障定位口诀**：`Pending`（调度资源/条件不足）→ `CreateContainerConfigError`（缺 `ConfigMap`/`Secret`）→ `ErrImagePull`/`ImagePullBackOff`（拉镜像失败退避）→ `CrashLoopBackOff`（启动即崩退避，看 `logs`/`Exit Code`/`Events`）。
+
+## Ingress 路由、Traefik 避让与 TLS 终结（12-08，node2 + node1）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 覆盖内置 `Traefik` 避让宿主机端口 | 先写 `/var/lib/rancher/k3s/server/manifests/traefik-config.yaml`（`HelmChartConfig`：`service.spec.type: NodePort`，`ports.web.nodePort: 30080`，`ports.websecure.nodePort: 30443`），再移出 `config.yaml` 的 `disable: [traefik]` 并重启 `k3s` |
+| 查内置 Helm 安装与 `IngressClass` | `kubectl -n kube-system get helmchartconfigs,pods,svc -o wide`、`kubectl -n kube-system get helmchart traefik -o yaml`、`kubectl get ingressclasses` |
+| 生成三域名自签证书与 `TLS` `Secret` | `openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout lab-tls.key -out lab-tls.crt -subj "/CN=portal.lab.example" -addext "subjectAltName=DNS:v1.lab.example,DNS:v2.lab.example,DNS:portal.lab.example"` 后 `kubectl create secret tls lab-tls --cert=... --key=... --dry-run=client -o yaml > lab-tls-secret.yaml` |
+| 查看 `Ingress` 与路由绑定详情 | `kubectl get ingress demo-ingress -o wide`、`kubectl describe ingress demo-ingress` |
+| 跨机带 `Host` 与 `SNI` 测试 `Ingress` | `curl -sS --resolve v1.lab.example:30080:192.168.56.12 http://v1.lab.example:30080/`；HTTPS：`curl -vk --resolve portal.lab.example:30443:192.168.56.12 https://portal.lab.example:30443/v2/health` |
+
+- **`Ingress` vs `Ingress Controller`**：`Ingress`（`networking.k8s.io/v1`）只是静态七层路由清单；实际监听端口和转发由 `Ingress Controller`（如 `Traefik`）执行，靠 `spec.ingressClassName` 绑定；社区 `ingress-nginx` 已于 `2026-03` 退役，生产主推 `Traefik` 等控制器或演进至 `Gateway API`。
+- **Traefik Helm Chart `v40+` 坑**：旧写法 `service.type` 会被静默忽略并回退默认 `LoadBalancer`（拉起 `svclb-traefik` 占宿主机端口）；新版必须写 **`service.spec.type: NodePort`**。且 `svclb-traefik` 靠 `CNI portmap` 在内核做 `DNAT`，`ss -lntup` 看不到监听进程，须联查 `get pods,svc` 与按端口过滤 `nft list ruleset`。
+- **`pathType` 与 URI 透传边界**：`Exact` 优先级高于 `Prefix`；`Ingress` 默认**原样透传 `URI` 不剥离前缀**；K3s 默认 `Traefik` 将 `Prefix` 译为字符级 `PathPrefix`（实测 `/v10` 命中 `/v1`），需显式开启 `providers.kubernetesIngress.strictPrefixMatching: true` 才严格按 `/` 分段匹配。
+- **`TLS` `Secret` 约定**：必须用 `type: kubernetes.io/tls` 与固定键名 `tls.crt`、`tls.key`；`curl --resolve 域名:端口:IP` 可同时确保 HTTP `Host` 头与 TLS 握手 `SNI` 一致。
