@@ -278,4 +278,4 @@ ansible web -m ansible.builtin.shell -a 'ls -la /etc/nginx/conf.d; ss -lnt | gre
 
 - [x] D+1（12-03，2/2（合并复习，六题合计 5.5/6，不是本篇单独 6 题）；答对 `~` 无 `ansible.cfg` 回退读 `/etc/ansible/ansible.cfg` 致找不到 `web` 组（已顺带厘清定义主机组的是其默认指向的 `/etc/ansible/hosts`），以及省略 `-m` 默认 `command` 不经 Shell 解析管道 `|`）
 - [x] D+3（12-05，1/1（合并复习，六题合计 6/6，不是本篇单独 6 题）；答对 `ansible.builtin.ping` 底层验证 SSH（或本地）连接与受管机 Python 执行环境）
-- [ ] D+7（12-09）
+- [x] D+7（12-09，0.5/1（合并复习，四篇六题合计 4.0/6，不是本篇单独 6 题）；答出 `mode` 为字符串防误解及 `site_port` 为整数，但漏答 `0644` 不加引号会触发 YAML 八进制/十进制数字解析错乱的具体原因）

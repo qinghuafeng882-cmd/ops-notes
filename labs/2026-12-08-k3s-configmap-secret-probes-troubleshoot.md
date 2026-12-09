@@ -396,6 +396,6 @@ ls -la ~/k3s-lab                                           # 保留本课 6 份 
 
 起算日是 12-08。
 
-- [ ] D+1（12-09）
+- [x] D+1（12-09，1/2（合并复习，四篇六题合计 4.0/6，不是本篇单独 6 题）；答对整目录 `volumeMounts` 通过 `..data` 符号链接热更新，遗忘 `readinessProbe` 摘流需查 `EndpointSlice` YAML 的 `conditions.ready` 字段，留待 `D+3（12-11）` 复测）
 - [ ] D+3（12-11）
 - [ ] D+7（12-15）
