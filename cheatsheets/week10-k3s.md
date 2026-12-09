@@ -69,3 +69,20 @@
 - **Traefik Helm Chart `v40+` 坑**：旧写法 `service.type` 会被静默忽略并回退默认 `LoadBalancer`（拉起 `svclb-traefik` 占宿主机端口）；新版必须写 **`service.spec.type: NodePort`**。且 `svclb-traefik` 靠 `CNI portmap` 在内核做 `DNAT`，`ss -lntup` 看不到监听进程，须联查 `get pods,svc` 与按端口过滤 `nft list ruleset`。
 - **`pathType` 与 URI 透传边界**：`Exact` 优先级高于 `Prefix`；`Ingress` 默认**原样透传 `URI` 不剥离前缀**；K3s 默认 `Traefik` 将 `Prefix` 译为字符级 `PathPrefix`（实测 `/v10` 命中 `/v1`），需显式开启 `providers.kubernetesIngress.strictPrefixMatching: true` 才严格按 `/` 分段匹配。
 - **`TLS` `Secret` 约定**：必须用 `type: kubernetes.io/tls` 与固定键名 `tls.crt`、`tls.key`；`curl --resolve 域名:端口:IP` 可同时确保 HTTP `Host` 头与 TLS 握手 `SNI` 一致。
+
+## 存储持久化（PVC / local-path-provisioner）与重启闭环（12-09，node2 + node1）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 查看存储类、持久卷与申领 | `kubectl get sc,pv,pvc -A`、`kubectl get sc local-path -o yaml` |
+| 查看 `local-path` 底层脚本与路径 | `kubectl -n kube-system get cm local-path-config -o yaml` |
+| 定位 `helper-pod` 建卷超时根因 | `kubectl -n kube-system get events --sort-by='.lastTimestamp' \| tail -n 15`、`kubectl -n kube-system logs deploy/local-path-provisioner --tail=30` |
+| 核查宿主机卷目录与 `SELinux` | `sudo sh -c 'ls -ldZ /var/lib/rancher/k3s/storage; ls -laZ /var/lib/rancher/k3s/storage'` |
+| 重启后等待节点与控制器就绪 | `kubectl wait --for=condition=Ready node/node2.lab.example --timeout=120s`、`kubectl rollout status deployment/portal-app --timeout=120s` |
+| 清理 `Retain` 遗留 `PV`（需再人工清盘） | `kubectl delete pv <pv名>` 后，再 `sudo rm -rf /var/lib/rancher/k3s/storage/<对应目录>` |
+
+- **三层解耦与语法陷阱**：`PV`（集群级真实存储）← `PVC`（命名空间级申领单）← `StorageClass`（动态供给模板，属 `storage.k8s.io/v1`；**所有配置字段写在顶层，没有 `spec:` 层**）。
+- **`WaitForFirstConsumer` 与 `reclaimPolicy`**：`local-path` 默认 `WaitForFirstConsumer`（未挂 `Pod` 前 `PVC` 停 `Pending` 不建 `PV`）；`Delete` 在删 `PVC` 时自动拉起 `helper-pod` `rm -rf` 删目录，`Retain` 在删 `PVC` 后留住 `Released` `PV` 与物理目录（即使删掉 `PV` 对象，物理目录仍须运维手工删除）。
+- **`local-path` 跨节点限制与 `SELinux`**：仅支持 `ReadWriteOnce`（`RWO`），数据绑死在创建所在节点磁盘，多节点漂移需上 `NFS` 或共享 `CSI`；`k3s-selinux` 搭配容器运行时给挂载目录自动打 `container_file_t:s0:cX,cY`（`MCS` 隔离）防跨 Pod 串盘。
+- **`K3s` 外网拉镜像代理隔离**：在 `/etc/systemd/system/k3s.service.env` 写 `CONTAINERD_HTTP_PROXY`、`CONTAINERD_HTTPS_PROXY`、`CONTAINERD_NO_PROXY`（VirtualBox NAT 网关 `10.0.2.2`）并 `daemon-reload` + `restart k3s`，代理仅用于 `containerd` 拉镜像，不碰集群内网与业务 Pod。
+- **`wait` vs `rollout status` 与负载控制器边界**：`wait --for=condition=Ready` 盯单个 `Pod`/`Node` 条件，`rollout status` 盯 `Deployment`/`DaemonSet`/`StatefulSet` 发布；`DaemonSet` 每节点跑 1 个守护副本，`StatefulSet` 管有序有状态集群。

@@ -96,6 +96,7 @@
 | W10 | 12-06 | 轻量 K8s（k3s）（二）：`Deployment` 滚动更新/回滚与 `Service`（`ClusterIP` / `NodePort` / `CoreDNS`） | [链接](labs/2026-12-06-k3s-deployment-service.md) |
 | W10 | 12-08 | 轻量 K8s（k3s）（三）：`ConfigMap` / `Secret`、就绪与存活探针及 Pod 典型故障排查 | [链接](labs/2026-12-08-k3s-configmap-secret-probes-troubleshoot.md) |
 | W10 | 12-08 | 轻量 K8s（k3s）（四）：`Ingress` 七层路由、`Traefik` 避让宿主机端口与 `TLS` 终结 | [链接](labs/2026-12-08-k3s-ingress-traefik.md) |
+| W10 | 12-09 | 轻量 K8s（k3s）（五）：存储持久化（`PV`/`PVC`/`StorageClass`/`local-path`）、`containerd` 代理排障与全链路重启验收 | [链接](labs/2026-12-09-k3s-pvc-storage-closure.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -105,7 +106,7 @@
 |---|---|---|---|
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
 | **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 已完成（5 门核心课 + `12-04` 综合复盘实战与 `node2` 重启持久性验收全部通过） |
-| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 K3s 第 1–4 课：`node2` 单节点安装与首个 `Pod`、`Deployment`/`Service` 实战、`ConfigMap`/`Secret`/探针与 Pod 故障排查、`Traefik` 避让端口与 `Ingress`/`TLS` 路由实战） |
+| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 W10 轻量 K8s 全部 5 课及 `node2` 整机重启闭环验收；待推进 CI/CD 核心概念、`troubleshooting/` 沉淀与简历/投递） |
 | **W12** | 12-21 ~ 01-19 | 真实面试复盘驱动，按面试反馈查漏补缺，冲刺 Offer | 未开始 |
 
 ## 补缺口小课：RAID 与虚拟化
