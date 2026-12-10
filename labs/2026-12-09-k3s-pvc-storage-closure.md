@@ -471,6 +471,6 @@ ls -la ~/k3s-lab/                                          # 留存本课 5 份�
 
 起算日是 12-09。
 
-- [ ] D+1（12-10）
+- [x] D+1（12-10，3.5/4（合并复习，两篇六题合计 5.5/6，不是本篇单独 6 题）；精准答对 `StorageClass` 无 `spec:` 顶层层级、`Retain` 首字母大写、`CONTAINERD_HTTPS_PROXY` 前缀变量与延迟绑定原理；扣分点：将 `WaitForFirstConsumer` 误拼为 `WaitForFirstClusimer`，留待 `D+3（12-12）` 复测拼写）
 - [ ] D+3（12-12）
 - [ ] D+7（12-16）
