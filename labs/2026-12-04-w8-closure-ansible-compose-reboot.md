@@ -236,4 +236,4 @@ sudo docker ps -a && sudo docker volume ls && ls -ld /opt/w8-verify 2>/dev/null 
 
 - [x] D+1（12-05，3/3（合并复习，另含 `11-27` D+7 弱项回看 `1/1` 共六题合计 `6/6`，不是本篇单独 `6` 题）；攻克昨日薄弱点：`Bind Mount` 直接映射宿主机目录而非容器 `OverlayFS` 可写层、`net.ipv4.ip_forward = 0` 阻断宿主机与 Docker 网桥间的转发使 `nftables` DNAT 流量无法进入网桥，并答对 `stat` 只读元数据模块无需 `changed_when: false`；顺带攻克 `ExecStart` 明文密码通过 `ps` 进程列表与 unit 文件对普通用户可读的两处暴露面）
 - [x] D+3（12-08，0/1（合并复习，五篇六题合计 4.5/6，不是本篇单独 6 题）；扣分点：将 `ansible.builtin.command` 指定工作目录的参数误答为 `path`，实际应为 `chdir`（`path` 属于 `file`/`stat` 模块），需在 `D+7（12-11）` 复测）
-- [ ] D+7（12-11）
+- [x] D+7（12-11，1/1（合并复习，四篇六题合计 4.5/6，不是本篇单独 6 题）；攻克 `D+3` 扣分点，精准答出 `ansible.builtin.command` 指定工作目录的参数为 `chdir`，`D+7` 正式毕业）

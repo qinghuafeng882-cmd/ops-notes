@@ -425,5 +425,5 @@ ls -la ~/k3s-lab/                                          # 保留含本课 3 �
 起算日是 12-08。
 
 - [x] D+1（12-09，1.5/2（合并复习，四篇六题合计 4.0/6，不是本篇单独 6 题）；攻克 `Traefik` 默认按字符前缀匹配及 `k3s` 主服务正常启动两大卡点；Q6 漏点明冲突组件 `svclb-traefik` 与宿主机 `nginx` `80` 冲突，Q5 顺带强化 `strictPrefixMatching`，留待 `D+3（12-11）` 巩固）
-- [ ] D+3（12-11）
+- [x] D+3（12-11，0.5/2（合并复习，四篇六题合计 4.5/6，不是本篇单独 6 题）；Q4 遗忘默认 `LoadBalancer` 拉起的入口 Pod 前缀 `svclb-traefik`，Q5 记出 `strictPrefixMatching` 但遗漏完整静态配置前缀 `providers.kubernetesIngress.`，两项均留待 `D+7（12-15）` 重点复测）
 - [ ] D+7（12-15）
