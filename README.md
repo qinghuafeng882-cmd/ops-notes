@@ -98,6 +98,7 @@
 | W10 | 12-08 | 轻量 K8s（k3s）（四）：`Ingress` 七层路由、`Traefik` 避让宿主机端口与 `TLS` 终结 | [链接](labs/2026-12-08-k3s-ingress-traefik.md) |
 | W10 | 12-09 | 轻量 K8s（k3s）（五）：存储持久化（`PV`/`PVC`/`StorageClass`/`local-path`）、`containerd` 代理排障与全链路重启验收 | [链接](labs/2026-12-09-k3s-pvc-storage-closure.md) |
 | W11 | 12-10 | CI/CD 核心概念与流水线实战（一）：`CI`/`CD` 概念、GitHub Actions 门禁（`shellcheck` + 冒烟测试）、`Git SHA` 推 `GHCR` 与 `node2` 拉取验证 | [链接](labs/2026-12-10-cicd-github-actions-ghcr.md) |
+| W11 | 12-11 | CI/CD 核心概念与流水线实战（二）：`Environment` 审批发版、`node1` Ansible Pull 联动 `node2` K3s、零中断自动回滚与 `git revert` | [链接](labs/2026-12-11-cicd-cd-ansible-k3s-rollback.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -107,7 +108,7 @@
 |---|---|---|---|
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
 | **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 已完成（5 门核心课 + `12-04` 综合复盘实战与 `node2` 重启持久性验收全部通过） |
-| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 W10 轻量 K8s 全部 5 课及整机重启验收，并完成 W11 CI/CD 第一课 GitHub Actions + `GHCR` 实战；待推进 W11 第二课自动化交付闭环、`troubleshooting/` 沉淀与简历/投递） |
+| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 W10 轻量 K8s 全部 5 课及整机重启验收，并完成 W11 CI/CD 全部两课：Actions + `GHCR` 实战及 `Environment` 审批 + Ansible Pull 交付 `node2` 自动/源码回滚；待推进 `troubleshooting/` 沉淀与简历/首批投递） |
 | **W12** | 12-21 ~ 01-19 | 真实面试复盘驱动，按面试反馈查漏补缺，冲刺 Offer | 未开始 |
 
 ## 补缺口小课：RAID 与虚拟化

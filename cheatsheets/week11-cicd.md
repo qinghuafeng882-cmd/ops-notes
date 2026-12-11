@@ -21,3 +21,18 @@
   - **最小权限与防污染**：顶层 `permissions: { contents: read }`，仅推送镜像 Job 单加 `packages: write` 并配 `if: github.event_name != 'pull_request'`；凭据统一走 `${{ secrets.GITHUB_TOKEN }}`（日志自动打码）；
   - **不可变标签**：`docker/metadata-action@v6` `tags:` 配 `type=sha` 生成 `sha-<短哈希>` 精准溯源回滚，`type=raw,value=latest,enable={{is_default_branch}}` 仅默认分支挂 `latest`；配合 `org.opencontainers.image.source` 元数据将包自动关联到仓库。
 - **跨宿主机编码提示**：Windows 尽量在 **Git Bash** 写 Shell/YAML，避免 PowerShell 默认输出带 `BOM`（文件头隐形字节）导致 Linux 解释器报错。
+
+## CD 自动化交付与零中断回滚（12-11，GitHub Environments + node1 Ansible + node2 K3s）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 查看 `gh` Release 列表与最新已审批版 | `gh release list --limit 3`、`curl -sS https://api.github.com/repos/<owner>/<repo>/releases/latest` |
+| 查询 K8s `all` 类别实际包含哪些资源 | `kubectl api-resources --categories=all`（`get all` **不含** `Ingress`、`PVC`/`PV`、`ConfigMap`/`Secret`、`CRD`） |
+| 核查回滚历史与部署状态 | `kubectl rollout history deployment/cicd-web`、`kubectl rollout status deployment/cicd-web --timeout=40s` |
+| 集群内秒级回滚（或指定版本） | `kubectl rollout undo deployment/cicd-web`（复用旧 `ReplicaSet` 并递增 `REVISION` 编号） |
+| 源码级持久回滚（消配置漂移） | `git revert --no-edit HEAD`（共享主干禁 `git reset`，需保留历史并重新出新制品） |
+| 提交前精简核对变更清单 | `git status -s`、`git diff`、`git log -n 2 --stat` |
+
+- **内网 CD 架构选型**：公网 CI 连不上 `192.168.56.x`；**公开仓库严禁部署 `Self-hosted Runner`**（外部 Fork PR 可在运行器宿主机直接执行恶意代码并横向渗透内网）；`Argo CD` 占内存高不适合 `2.9Gi` 小内存虚机 → 采用**云端 `Environment`（`production` + `Required reviewers`）审批发 Release + 内网 `node1` Pull 驱动 Ansible 部署 `node2` K3s**（文档提示公开仓免费版支持 `Environment` 审批，已实测验证）。
+- **RollingUpdate 防断流与超时止损**：`maxUnavailable: 0`（新 Pod 未通过 `readinessProbe` 前不删旧 Pod）+ `maxSurge: 1` + `progressDeadlineSeconds: 30`；K8s 超时只停不回滚，须由 Ansible `block/rescue` 接住 `rollout status` 非 0 退出码、先核对 `kubectl get rs` 数量 `>= 2` 再执行 `rollout undo` 并显式 `fail` 报错。
+- **Ansible 非交互 `KUBECONFIG` 与变量边界**：非交互 SSH 不加载 `~/.bashrc`，必须显式写 `environment: { KUBECONFIG: /home/fqh/.kube/config }` 防 `permission denied`；Shell 用 `"$VAR"`、Ansible 用 `{{ var }}`、GitHub Actions 用 `${{ expr }}`；脚本首行写 `#!/usr/bin/env bash` 提升跨平台可移植性，清理兜底用 `trap '...' EXIT`。
