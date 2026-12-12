@@ -36,3 +36,17 @@
 - **内网 CD 架构选型**：公网 CI 连不上 `192.168.56.x`；**公开仓库严禁部署 `Self-hosted Runner`**（外部 Fork PR 可在运行器宿主机直接执行恶意代码并横向渗透内网）；`Argo CD` 占内存高不适合 `2.9Gi` 小内存虚机 → 采用**云端 `Environment`（`production` + `Required reviewers`）审批发 Release + 内网 `node1` Pull 驱动 Ansible 部署 `node2` K3s**（文档提示公开仓免费版支持 `Environment` 审批，已实测验证）。
 - **RollingUpdate 防断流与超时止损**：`maxUnavailable: 0`（新 Pod 未通过 `readinessProbe` 前不删旧 Pod）+ `maxSurge: 1` + `progressDeadlineSeconds: 30`；K8s 超时只停不回滚，须由 Ansible `block/rescue` 接住 `rollout status` 非 0 退出码、先核对 `kubectl get rs` 数量 `>= 2` 再执行 `rollout undo` 并显式 `fail` 报错。
 - **Ansible 非交互 `KUBECONFIG` 与变量边界**：非交互 SSH 不加载 `~/.bashrc`，必须显式写 `environment: { KUBECONFIG: /home/fqh/.kube/config }` 防 `permission denied`；Shell 用 `"$VAR"`、Ansible 用 `{{ var }}`、GitHub Actions 用 `${{ expr }}`；脚本首行写 `#!/usr/bin/env bash` 提升跨平台可移植性，清理兜底用 `trap '...' EXIT`。
+
+## Redis 8.12 部署、持久化与运维排障（12-12，node2 Docker + node1）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 启动离线容器与认证健康检查 | `compose.yaml` 配 `pull_policy: never`、`ports: ["127.0.0.1:6379:6379"]`、`REDISCLI_AUTH='...'` 传密免命令行明文 |
+| 宿主机挂载数据目录授权 | 官方 `redis` 镜像 UID 为 `999`，须 `sudo chown -R 999:999 ~/redis-lab/data`（宿主机可能显示 `systemd-oom`） |
+| 读写、过期时间与持久化检验 | `set k "v" EX 120`、`ttl k`（正数剩余/`-1` 永存/`-2` 不存在）、`bgsave`、`info persistence` |
+| 查内存策略与淘汰统计指标 | `info memory` 查 `used_memory_human`/`maxmemory_human`/`maxmemory_policy`；`info stats` 查 `evicted_keys` |
+| 安全遍历、慢日志与大 Key 排查 | `scan 0 count 10`（禁生产 `keys *`）、`slowlog get 5`（阈值 `slowlog-log-slower-than` 单位微秒）、`redis-cli --bigkeys` |
+
+- **安全四道防线**：容器内 `bind 0.0.0.0`（接映射流量）+ 宿主机 `127.0.0.1:6379:6379` + `requirepass` + `enable-protected-configs no`（禁运行时 `CONFIG SET dir`/`dbfilename` 写任意文件）。
+- **持久化与淘汰边界**：`RDB`（`BGSAVE` 快照恢复快、丢窗口期数据）vs `AOF`（`appendfsync everysec` 最多丢 `1s`，Redis `7/8` 为 `appendonlydir/` 多文件结构 + `aof-use-rdb-preamble yes` 混合持久化）；纯缓存淘汰用 **`allkeys-lru`**（连字符非下划线），保数据用默认 `noeviction`。
+- **缓存三大故障 & Rocky 10**：穿透（查不存在数据 → 空值/布隆过滤器）、击穿（单热点过期 → 永不过期/互斥锁）、雪崩（大批量同过期或宕机 → 随机过期抖动+高可用）；Rocky 10 原生仓库用 **`Valkey`** 替代 `redis` 包。
