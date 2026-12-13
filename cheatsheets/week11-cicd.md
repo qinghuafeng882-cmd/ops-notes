@@ -50,3 +50,17 @@
 - **安全四道防线**：容器内 `bind 0.0.0.0`（接映射流量）+ 宿主机 `127.0.0.1:6379:6379` + `requirepass` + `enable-protected-configs no`（禁运行时 `CONFIG SET dir`/`dbfilename` 写任意文件）。
 - **持久化与淘汰边界**：`RDB`（`BGSAVE` 快照恢复快、丢窗口期数据）vs `AOF`（`appendfsync everysec` 最多丢 `1s`，Redis `7/8` 为 `appendonlydir/` 多文件结构 + `aof-use-rdb-preamble yes` 混合持久化）；纯缓存淘汰用 **`allkeys-lru`**（连字符非下划线），保数据用默认 `noeviction`。
 - **缓存三大故障 & Rocky 10**：穿透（查不存在数据 → 空值/布隆过滤器）、击穿（单热点过期 → 永不过期/互斥锁）、雪崩（大批量同过期或宕机 → 随机过期抖动+高可用）；Rocky 10 原生仓库用 **`Valkey`** 替代 `redis` 包。
+
+## Python 运维实用脚本：HTTP API、JSON 与告警推送（12-13，node1）
+
+| 做什么 | 命令 / 要点 |
+|---|---|
+| 命令行执行短句与内建工具 | `python3 -c "import requests; ..."`（执行短代码）、`python3 -m json.tool`（美化校验 JSON）、`python3 -m py_compile <脚本>`（静态语法检查） |
+| 发起带超时的 HTTP `GET` 请求 | `with urllib.request.urlopen(url, timeout=3.0) as resp:` → `resp.status`、`resp.read().decode("utf-8", errors="replace")` |
+| 序列化并发送 `POST` JSON 告警 | `body = json.dumps(payload, ensure_ascii=False).encode("utf-8")` → `urllib.request.Request(url, data=body, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")` |
+| 第三方 `requests` 生产对照写法 | `resp = requests.post(url, json=payload, timeout=3)` + `resp.raise_for_status()` + `resp.json()`（需系统或 `pip` 安装，无依赖裸机仍用 `urllib.request` 兜底） |
+| 后台运行实时刷盘与进程清理 | `python3 -u mock.py > mock.log 2>&1 &`（或 `print(..., flush=True)`）；`pkill -f 'mock.py'` 按完整命令行清理 |
+
+- **异常捕获铁律与三态退出码**：`HTTPError` 是 `URLError` 的子类，**`except HTTPError` 必须排在 `except URLError` 之前**（再兜底 `TimeoutError` 与 `json.JSONDecodeError`）；巡检约定 `exit 0` 全健康、`1` 目标告警、`2` 脚本/API 自身异常（防止把超时误当成全健康）。
+- **JSON 解析防崩两步**：先 `isinstance(obj, dict/list)` 校验外层结构（防 `null` 触发 `AttributeError`），再用 `dict.get("key", 默认值)` 代替 `dict["key"]`（防缺键抛 `KeyError` 崩溃）。
+- **`http.server` 本地 Mock 关键点**：`send_response(码)` → `end_headers()`（必须补头与正文之间的分隔空行）→ `wfile.write(b"...")`（只写字节）；接 `POST` 先按 `int(self.headers.get("Content-Length", 0))` 读 `rfile.read(length)`。
