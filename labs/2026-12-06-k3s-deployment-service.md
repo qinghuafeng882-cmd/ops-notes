@@ -243,4 +243,4 @@ kubectl get all && free -h                               # 恢复仅 service/kub
 
 - [x] D+1（12-08，1.5/2（合并复习，五篇六题合计 4.5/6，不是本篇单独 6 题）；攻克课后 Q5 表达薄弱点，完整答出 `kubectl apply` 配置校验阶段即被拦截、资源未落地；扣分点：将 K3s `CoreDNS`（`10.43.0.10`）误写成 Docker 内嵌 DNS `127.0.0.11`，且未点明 `kubelet` 仅向 `Pod` 注入 `/etc/resolv.conf` 而宿主机走本地 DNS（`node2` 宿主机本身可通 `ClusterIP`），需在 `D+3（12-09）` 复测）
 - [x] D+3（12-09，1/1（合并复习，四篇六题合计 4.0/6，不是本篇单独 6 题）；复测通过：明确答出 `CoreDNS` 与 `kubelet` 仅向 `Pod` 生成 `/etc/resolv.conf` 而宿主机不写入故走本地 DNS（顺带强化 `CoreDNS` 地址为 `10.43.0.10`））
-- [ ] D+7（12-13）
+- [x] D+7（12-13，1.5/2（合并复习，三篇六题合计 4.5/6，不是本篇单独 6 题）；答对 `targetPort` 与 `kube-proxy` `iptables-nft` `DNAT` 转发原理；扣分点（0.5 分）：误以为 `NodePort` “直接绕开了 `firewalld`”且漏提“不在用户态 `bind` 端口套接字”，实际是 `PREROUTING DNAT` 改目标为 `Pod` IP 后转进 `inet firewalld` `filter_FORWARD` 并命中 `ct status dnat accept` 放行）
