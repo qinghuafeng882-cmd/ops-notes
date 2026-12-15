@@ -473,4 +473,4 @@ ls -la ~/k3s-lab/                                          # 留存本课 5 份�
 
 - [x] D+1（12-10，3.5/4（合并复习，两篇六题合计 5.5/6，不是本篇单独 6 题）；精准答对 `StorageClass` 无 `spec:` 顶层层级、`Retain` 首字母大写、`CONTAINERD_HTTPS_PROXY` 前缀变量与延迟绑定原理；扣分点：将 `WaitForFirstConsumer` 误拼为 `WaitForFirstClusimer`，留待 `D+3（12-12）` 复测拼写）
 - [x] D+3（12-12，2/2（合并复习，三篇六题合计 6/6，不是本篇单独 6 题）；攻克上次拼写扣分点，准确写出 `WaitForFirstConsumer`（含大小写），并答对 `local-path` 数据绑死在原节点本地磁盘导致跨节点调度无法读取）
-- [ ] D+7（12-16）
+- [x] D+7（12-16，2/2（合并复习，三篇六题合计 5.5/6，不是本篇单独 6 题）；精准答出 `Retain` 删除 `PVC`/`PV` 后宿主机物理目录仍保留，及 `CONTAINERD_*` 仅限定内嵌 `containerd` 镜像拉取不干扰 `K3s` 控制面；口述可补明不注入业务容器环境变量）
