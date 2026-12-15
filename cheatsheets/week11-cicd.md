@@ -64,3 +64,21 @@
 - **异常捕获铁律与三态退出码**：`HTTPError` 是 `URLError` 的子类，**`except HTTPError` 必须排在 `except URLError` 之前**（再兜底 `TimeoutError` 与 `json.JSONDecodeError`）；巡检约定 `exit 0` 全健康、`1` 目标告警、`2` 脚本/API 自身异常（防止把超时误当成全健康）。
 - **JSON 解析防崩两步**：先 `isinstance(obj, dict/list)` 校验外层结构（防 `null` 触发 `AttributeError`），再用 `dict.get("key", 默认值)` 代替 `dict["key"]`（防缺键抛 `KeyError` 崩溃）。
 - **`http.server` 本地 Mock 关键点**：`send_response(码)` → `end_headers()`（必须补头与正文之间的分隔空行）→ `wfile.write(b"...")`（只写字节）；接 `POST` 先按 `int(self.headers.get("Content-Length", 0))` 读 `rfile.read(length)`。
+
+## 私有环境 ↔ 公有云组件对照 & ELK/MQ 面试口径（12-15，架构与面试口径）
+
+| 私有环境组件 | 阿里云 | 腾讯云 | AWS | 核心定位 / 上云排障差异 |
+|---|---|---|---|---|
+| 虚机 / `192.168.56.x` | `ECS` / `VPC` | `CVM` / `VPC` | `EC2` / `VPC` | 注意 `AWS ECS` 是容器服务而非虚机；无 `EIP` 内网机走 **`NAT` 网关**出网 |
+| `Nginx` / `Keepalived` `VIP` | `SLB`（`ALB`/`NLB`/`CLB`） | `CLB` | `ELB`（`ALB`/`NLB`） | `ALB` 七层按域名/路径路由，`NLB` 四层高并发；阿里云 `CLB` 为传统型 |
+| `MySQL` / `Redis` | `RDS` / `Tair`（Redis） | `TencentDB` / `Redis` | `RDS` / `ElastiCache` | 无宿主机 `SSH`，改参数走参数模板；新虚机连不上先查 **`RDS` IP 白名单** |
+| `LVM` / `NFS` / 文件仓库 | `EBS`(`ESSD`) / `NAS` / `OSS` | `CBS` / `CFS` / `COS` | `EBS` / `EFS` / `S3` | 块存储挂单机、文件存储共享挂、对象存储 `HTTP` 存静态文件 |
+| `K3s` / `GHCR` / 监控日志 | `ACK` / `ACR` / `CloudMonitor`+`SLS` | `TKE` / `TCR` / `CLS` | `EKS` / `ECR` / `CloudWatch` | 托管控制面/日志；权限用 **`RAM`/`CAM`/`IAM`**（`AK/SK` 禁入库） |
+
+- **云上 `timed out` 排查双层门禁**：先查云控制台**安全组**入方向规则（有状态；`AWS` 另查无状态 `NACL`）→ 再查机内 `firewalld` → 若变 `refused` 用 `ss -lntp` 核实是否只监听了 `127.0.0.1`。
+- **集中式日志 `ELK`/`EFK` vs `Grafana Loki`**：
+  - `Filebeat`（`Go` 轻量采集）→ `[Kafka 削峰]` → `Logstash`（`JVM`/`Grok` 清洗；若直接打 `JSON` 日志可省）→ `Elasticsearch`（倒排索引全文快但极吃内存磁盘）→ `Kibana`（`KQL`）。`OpenSearch` 源自 `ES 7.10.2` 分叉，`Elastic 8.16+` 恢复 `AGPLv3` 选项。
+  - `Grafana Loki`（配 `Promtail`/`Alloy`）：**仅索引元数据标签**、正文压缩存对象存储，省内存省成本且 `LogQL` 对齐 `PromQL`。
+- **三大 `MQ` 选型与三大面试故障口径**：
+  - `RabbitMQ`（`Erlang`/`AMQP`：低延迟灵活路由、弱堆积）vs **`Kafka`**（高吞吐强堆积；**`4.0` 已去 `ZooKeeper` 强制 `KRaft`**）vs **`RocketMQ`**（轻量 `NameServer`，**原生延时消息 + 分布式事务消息**，电商交易首选）。
+  - **积压（`Lag`）**：同消费者组内一分区仅配一消费者，实例数已满分区数再扩无效（须治慢查询或建多分区中转 `Topic`）；**防丢三端**：`acks=all` + 副本 `ISR` + **业务写库成功后再手动提交 `Offset`**；**防重**：消费端业务幂等（唯一 `ID` 索引 / `Redis NX`）。

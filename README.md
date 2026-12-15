@@ -101,6 +101,7 @@
 | W11 | 12-11 | CI/CD 核心概念与流水线实战（二）：`Environment` 审批发版、`node1` Ansible Pull 联动 `node2` K3s、零中断自动回滚与 `git revert` | [链接](labs/2026-12-11-cicd-cd-ansible-k3s-rollback.md) |
 | W11 | 12-12 | 补短板（一）：`Redis 8.12` 部署配置、持久化（`RDB`/`AOF`）、`maxmemory` 淘汰与大 Key/慢日志排障 | [链接](labs/2026-12-12-redis-config-persistence-troubleshoot.md) |
 | W11 | 12-13 | 补短板（二）：`Python` 运维实用脚本（`HTTP API`、`JSON` 解析、三态退出码与 `Webhook` 推送） | [链接](labs/2026-12-13-python-ops-http-json-alert.md) |
+| W11 | 12-15 | 补短板（三）：私有环境 ↔ 公有云组件对照（阿里云/`AWS`/腾讯云）& `ELK`/`Loki` 与 `MQ` 面试口径 | [链接](labs/2026-12-15-cloud-elk-mq-concepts.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -110,7 +111,7 @@
 |---|---|---|---|
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
 | **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 已完成（5 门核心课 + `12-04` 综合复盘实战与 `node2` 重启持久性验收全部通过） |
-| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 W10 轻量 K8s 全部 5 课、W11 CI/CD 全部 2 课及补短板 `Redis` / `Python` 运维脚本课；已完成 `l2-loop-remediation.md`、炭黑版简历定稿与首批 4 家投递；已完成 `12-13` 下午三篇合并间隔复习（4.5/6），待推进公有云组件对照补短板课） |
+| **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 进行中（已完成 W10 轻量 K8s 全部 5 课、W11 CI/CD 全部 2 课及补短板 `Redis` / `Python` 脚本 / 公有云对照与 `ELK`/`MQ` 全部 3 课，W11 新课已全部收齐；已完成 `l2-loop-remediation.md`、炭黑版简历定稿与首批 4 家投递；待完成 `12-14`/`12-15` 到期间隔复习后转入 W12 面试复盘冲刺） |
 | **W12** | 12-21 ~ 01-19 | 真实面试复盘驱动，按面试反馈查漏补缺，冲刺 Offer | 未开始 |
 
 ## 补缺口小课：RAID 与虚拟化
