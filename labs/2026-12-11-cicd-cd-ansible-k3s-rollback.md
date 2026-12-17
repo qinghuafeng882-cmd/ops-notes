@@ -301,4 +301,4 @@ K3s 的 `kubectl` 包装器未设 `KUBECONFIG` 时默认读 `0600 root:root` 的
 
 - [x] D+1（12-12，2/2（合并复习，三篇六题合计 6/6，不是本篇单独 6 题）；攻克上次 Q5 盲区与拼写点：准确指出公开库 `pull_request` 工作流挂 `Self-hosted Runner` 会导致外部人员直接在内网 `node1` 宿主机执行命令，并准确写出 `/healthz` 拼写；口述建议补充窃取凭据与向 `node2` 横向渗透后果）
 - [x] D+3（12-15 补测原 12-14 到期，1/1（合并复习，五篇六题合计 4.5/6，不是本篇单独 6 题）；精准答出公开库 `pull_request` 阶段即可在 `node1` 执行任意命令并向 `node2` 横向渗透）
-- [ ] D+7（12-18）
+- [x] D+7（12-18，2.5/3（合并复习，两篇五题合计 4.5/5，不是本篇单独 5 题）；答对 `progressDeadlineSeconds` 超时不自动回滚及 `kubectl get all` 不含 `Ingress`/`PVC`；扣分点（0.5 分）：Q1 答出回退 `root` 私有默认文件致 `Permission denied`，但漏答「非交互式 SSH 不加载 `~/.bashrc`」且误将默认文件说成 `/etc/kubectl/config.json`（实际为 K3s `0600` 的 `/etc/rancher/k3s/k3s.yaml`），`D+7` 正式毕业）
