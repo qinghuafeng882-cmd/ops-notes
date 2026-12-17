@@ -103,6 +103,7 @@
 | W11 | 12-13 | 补短板（二）：`Python` 运维实用脚本（`HTTP API`、`JSON` 解析、三态退出码与 `Webhook` 推送） | [链接](labs/2026-12-13-python-ops-http-json-alert.md) |
 | W11 | 12-15 | 补短板（三）：私有环境 ↔ 公有云组件对照（阿里云/`AWS`/腾讯云）& `ELK`/`Loki` 与 `MQ` 面试口径 | [链接](labs/2026-12-15-cloud-elk-mq-concepts.md) |
 | W12 | 12-16 | W12 综合模拟面试 ①（40.0/50）：Linux 磁盘排障、Nginx 502、MySQL 主从/恢复、Prometheus 告警与真实项目深挖 | [链接](labs/2026-12-16-w12-mock-interview-1.md) |
+| W12 | 12-17 | W12 综合模拟面试 ②（46.5/50）：Linux 性能/OOM、Docker/Compose、K8s 排障与 ConfigMap、Redis 与 CI/CD 回滚/云上选型 | [链接](labs/2026-12-17-w12-mock-interview-2.md) |
 
 ## 冲刺路线重组（2026-11-24 ~ 2027-01-19）
 
@@ -113,7 +114,7 @@
 | **W9 续** | 11-24 ~ 11-29 | 监控闭环：Prometheus 跨机采集 `node2`、Alertmanager 真实通知与抑制、Nginx/MySQL Exporter、业务告警与 Grafana/重启验收 | 已完成 |
 | **W8 补齐** | 11-30 ~ 12-06 | Docker 容器实战（Dockerfile / 网络 / 卷 / Compose）+ Ansible Inventory 与 Playbook | 已完成（5 门核心课 + `12-04` 综合复盘实战与 `node2` 重启持久性验收全部通过） |
 | **W10–W11** | 12-07 ~ 12-20 | 轻量 K8s（k3s，单/双节点各配 ≥2GB 内存，做 Deployment/Service/Ingress/Pod 排障）+ CI/CD 核心概念；简历定稿、`troubleshooting/` 案例沉淀并启动首批投递 | 已完成主体新课（已完成 W10 轻量 K8s 全部 5 课、W11 CI/CD 全部 2 课及补短板 `Redis` / `Python` 脚本 / 公有云对照与 `ELK`/`MQ` 全部 3 课；已完成 `l2-loop-remediation.md`、炭黑版简历定稿与首批投递；`12-16` 三篇合并复习 `5.5/6` 已清账，`12-10`～`12-15` 尾期 `D+3`/`D+7` 穿插 W12 消化） |
-| **W12** | 12-16 ~ 01-19 | 真实面试复盘与高频综合模拟面试驱动，按薄弱项查漏补缺，冲刺 Offer | 进行中（已完成首场综合模拟面试 ① `40.0/50`，进入真题口述与薄弱项定向冲刺） |
+| **W12** | 12-16 ~ 01-19 | 真实面试复盘与高频综合模拟面试驱动，按薄弱项查漏补缺，冲刺 Offer | 进行中（已完成两场综合模拟面试 ① `40.0/50`、② `46.5/50`，覆盖前 11 周核心技术面，转入薄弱项微观收敛、真实面试复盘与专项冲刺） |
 
 ## 补缺口小课：RAID 与虚拟化
 
