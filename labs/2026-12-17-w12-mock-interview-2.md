@@ -1,7 +1,7 @@
 # W12 综合模拟面试 ②：Linux 性能/OOM、Docker、K8s、Redis 与 CI/CD 云上架构
 
 - 日期：2026-12-17（Asia/Shanghai）
-- 考点：成都 8000+ Linux 运维岗技术一面综合模拟（覆盖模拟面试 ① 未考的另一半高频模块）—— Linux 高负载低 CPU / `available` / `OOM` 与 `cgroup` 限额、Docker `Bind Mount` vs `Named Volume` / `DNAT` 绕过 `firewalld` / `Compose` `--build` 与 `down -v`、K8s `Pending` vs `CrashLoopBackOff` / `livenessProbe` 与 `pause` 沙箱 / `ConfigMap` 热更新三方式、Redis `keys *` 阻塞 / `RDB`+`AOF` 混合持久化 / `allkeys-lru` 与缓存击穿雪崩、`CI/CD` 零中断滚动与双层回滚（`rollout undo` + `git revert`）及云上安全组 / `Loki` / `RocketMQ` 选型
+- 考点：Linux 运维岗技术一面综合模拟（覆盖模拟面试 ① 未考的另一半高频模块）—— Linux 高负载低 CPU / `available` / `OOM` 与 `cgroup` 限额、Docker `Bind Mount` vs `Named Volume` / `DNAT` 绕过 `firewalld` / `Compose` `--build` 与 `down -v`、K8s `Pending` vs `CrashLoopBackOff` / `livenessProbe` 与 `pause` 沙箱 / `ConfigMap` 热更新三方式、Redis `keys *` 阻塞 / `RDB`+`AOF` 混合持久化 / `allkeys-lru` 与缓存击穿雪崩、`CI/CD` 零中断滚动与双层回滚（`rollout undo` + `git revert`）及云上安全组 / `Loki` / `RocketMQ` 选型
 - 环境：无实机实验（纯对话口述模拟面试 + 现场追问 + 复盘打分；未变更 `node1`/`node2` 运行态）
 - 状态：完成（开场验收模拟面试 ① 全部 2 项遗留复测 + 本场 5 题主问与 5 轮现场追问全部完成，总分 **46.5/50**，折合 **93/100**）
 - 来源：课堂模拟面试对话记录。无实机命令重跑
@@ -94,5 +94,5 @@
 
 起算日是 12-17（模拟面试复盘类笔记，薄弱项将直接滚入后续 W12 抽查复测）。
 
-- [ ] 复测项 1（下次开场 30 秒抽查）：`vmstat 1` 的 `b` 列 vs `si/so` 分工、Docker `-p` 绕过 `firewalld` vs K8s `NodePort` 的区别
-- [ ] 复测项 2（下次开场 30 秒抽查）：K8s Pod 故障四阶段生命周期口诀（`Pending` → `ImagePullBackOff` → `CreateContainerConfigError` → `CrashLoopBackOff`）
+- [x] 复测项 1（12-18 模拟面试 ③ 开场抽查通过）：精准答出 `vmstat 1` 看 I/O 用 `b` 列、换页用 `si/so`，及 Docker `-p` 写底层 `nftables`/`iptables` `DNAT` 绕过 `firewalld`（用户态有 `docker-proxy`）vs K8s `NodePort` 纯内核态转发无用户态监听
+- [x] 复测项 2（12-18 模拟面试 ③ 课末抽查基本攻克）：`Pending` 与 `CrashLoopBackOff` 全对，已当场纠偏词序 `ErrImagePull`/`ImagePullBackOff`（非 `PullImage`）与缩写 `CreateContainerConfigError`（非 `Configuration`），按性价比门禁不再死背超长状态名
