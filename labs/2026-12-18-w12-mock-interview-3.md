@@ -78,4 +78,4 @@
 
 起算日是 12-18（模拟面试收官复盘类笔记，薄弱项将直接滚入后续抽查复测）。
 
-- [ ] 复测项 1（下次开场 30 秒抽查）：`VRRP` 属于哪一层及与 `ICMP`/`OSPF` 类比、`No route`（3 秒）同网段 `ARP` 对象、`ausearch -m AVC -ts recent` 与 `Persistent=true` 写法
+- [x] 复测项 1（12-19 开场抽查，2.5/3（合并复习，六题合计 4.0/6）；攻克 `VRRP` 属网络层（L3）与同网段 `ARP` 解析目标主机 `MAC`；扣分点（0.5 分）：Q6 将 `systemd` INI 语法 `Persistent=true` 串味写成 YAML 冒号 `Persistent: true`，另记 `ausearch -m AVC -ts recent`）
