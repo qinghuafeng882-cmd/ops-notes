@@ -105,6 +105,7 @@
 | W12 | 12-16 | W12 综合模拟面试 ①（40.0/50）：Linux 磁盘排障、Nginx 502、MySQL 主从/恢复、Prometheus 告警与真实项目深挖 | [链接](labs/2026-12-16-w12-mock-interview-1.md) |
 | W12 | 12-17 | W12 综合模拟面试 ②（46.5/50）：Linux 性能/OOM、Docker/Compose、K8s 排障与 ConfigMap、Redis 与 CI/CD 回滚/云上选型 | [链接](labs/2026-12-17-w12-mock-interview-2.md) |
 | W12 | 12-18 | W12 综合模拟面试 ③（38.0/40）：网络/HA/SELinux、LVM/救援/SSH、Shell/Ansible/Python | [链接](labs/2026-12-18-w12-mock-interview-3.md) |
+| W12 | 12-19 | W12 纯技术拔高专题（一）：Linux `tcpdump` 抓包实战（`REJECT`/`RST`/`DROP`/`.pcap`）与 TCP 状态机（`TIME_WAIT`/`CLOSE_WAIT`）排障 | [链接](labs/2026-12-19-tcpdump-tcp-states.md) |
 
 ## 后期课程路线调整（W8–W12）
 
@@ -126,7 +127,7 @@ RHCSA 大纲不覆盖、但运维面试常问的两块，课外单独学习，�
 | 10-22 | mdadm 搭建 RAID 5 + 热备盘，模拟坏盘、自动重建、换盘 | [链接](labs/2026-10-22-raid5-mdadm-hotspare.md) |
 | 11-04 | KVM/libvirt：嵌套虚拟化失败排查（Hyper-V 独占 AMD-V）与 TCG 方案 | [链接](labs/2026-11-04-kvm-libvirt-tcg.md) |
 
-速查表：[W1 命令行与文本处理](cheatsheets/week1-cli-text.md) · [W2 系统管理](cheatsheets/week2-sysadmin.md) · [W3 存储](cheatsheets/week3-storage.md) · [W4 网络与安全](cheatsheets/week4-network-security.md) · [W5 脚本与计划任务](cheatsheets/week5-scripts-scheduling.md) · [W6 Nginx](cheatsheets/week6-nginx.md) · [W6 MySQL](cheatsheets/week6-mysql.md) · [W7 LNMP](cheatsheets/week7-lnmp.md) · [W8 Docker 与 Ansible](cheatsheets/week8-docker-ansible.md) · [W9 Prometheus](cheatsheets/week9-prometheus.md) · [W10 轻量 K8s（k3s）](cheatsheets/week10-k3s.md) · [W11 CI/CD](cheatsheets/week11-cicd.md)
+速查表：[W1 命令行与文本处理](cheatsheets/week1-cli-text.md) · [W2 系统管理](cheatsheets/week2-sysadmin.md) · [W3 存储](cheatsheets/week3-storage.md) · [W4 网络与安全](cheatsheets/week4-network-security.md) · [W5 脚本与计划任务](cheatsheets/week5-scripts-scheduling.md) · [W6 Nginx](cheatsheets/week6-nginx.md) · [W6 MySQL](cheatsheets/week6-mysql.md) · [W7 LNMP](cheatsheets/week7-lnmp.md) · [W8 Docker 与 Ansible](cheatsheets/week8-docker-ansible.md) · [W9 Prometheus](cheatsheets/week9-prometheus.md) · [W10 轻量 K8s（k3s）](cheatsheets/week10-k3s.md) · [W11 CI/CD](cheatsheets/week11-cicd.md) · [W12 专项排障深化](cheatsheets/week12-troubleshoot-deepdive.md)
 
 ## 日常用法
 
