@@ -43,3 +43,24 @@
 | `ESTABLISHED`（`ESTAB`） | 三次握手完成正常传输 | 正常业务并发或未及时关闭长连接 → 结合端口查业务进程 |
 | `TIME_WAIT` | **主动关闭方**发完最后 `ACK` 后等 `2MSL` | 正常防旧包机制；短连接并发高打满临时端口 → 改长连接/连接池（如 Nginx `keepalive`） |
 | `CLOSE_WAIT` | **被动关闭方**收 `FIN` 且内核已回 `ACK`，但**进程没调 `close()`** | **99% 是本机应用代码/连接池泄漏 Bug，不是网络问题** → `ss -antp` 看 `users:(...,pid=...,fd=...)` 抓本机进程 |
+
+## Linux `strace` 系统调用追踪与文件句柄上限（12-20，`node1`）
+
+> 两种用法：① 拉起新命令全程追踪 `strace [选项] <命令>`；② 附着运行中进程 `sudo strace [选项] -p <PID>`（断开后目标进程照常运行）。**生产红线**：基于内核 `ptrace` 逐条拦截会显著拖慢进程，高并发线上进程禁长时间裸跑。
+
+| 参数 / 写法 | 作用与排障要点 |
+|---|---|
+| `-p <PID>` | 附着正在运行的进程查“假死/卡住”（可配 `timeout 2` 防忘断开） |
+| `-f` | 跟随追踪子进程与线程（多进程/多线程服务必加） |
+| `-e trace=<集合>` | 仅过滤指定调用或类别（如 `openat`、`network`、`file`），降噪降开销 |
+| `-T` | 每行末尾打印该次调用在内核耗时（单位秒；`1s = 10³ms = 10⁶μs = 10⁹ns`） |
+| `-c` | 结束后打印调用次数、耗时、报错汇总表（替代实时刷屏） |
+| `-s <N>` | 拉长字符串显示上限（默认 32 字符，防路径或报错被截断） |
+| `-o /tmp/x.log` | 输出写文件，避免与目标命令 `stderr` 报错文字交错 |
+
+- **高频内核错误码实证**：`ENOENT`（文件/目录不存在）、`EINPROGRESS`（非阻塞套接字 `connect()` 进行中；真实拒连 `ECONNREFUSED` 在后续 `getsockopt(..., SO_ERROR)` 中返回）、`EMFILE`（`Errno 24`，`Too many open files`）。
+- **文件描述符（`FD`）三层上限**：系统总上限 `/proc/sys/fs/file-max`（现代内核默认 `9223372036854775807`）> 进程 `Hard Limit`（普通用户只可降）≥ 进程 `Soft Limit`（实际触发 `EMFILE` 阈值）。启动固定占 `FD 0/1/2`（`stdin`/`stdout`/`stderr`），业务句柄从 `3` 起编。
+- **高频坑：`limits.conf` 对 `systemd` 服务无效**：
+  - 交互式 Shell 经 `PAM` 读取 `/etc/security/limits.conf`，用 `ulimit -Sn` / `ulimit -Hn` 查看与临调（子 Shell `( ulimit -Sn 32; ... )` 不污染外层）。
+  - `systemd` 服务由 `PID 1` 直接拉起不走 `PAM`，彻底忽略 `limits.conf`；须用 `sudo systemctl edit <服务>` 写 `[Service]` 下 `LimitNOFILE=<值>` 或 `LimitNOFILE=<软>:<硬>`（临时验证可用 `systemd-run -p LimitNOFILE=4096:65536`），真实生效值**只认 `/proc/<PID>/limits`**。
+- **真实句柄统计铁律**：统计 **`/proc/<PID>/fd`** 条目数；严禁直接用 `lsof -p <PID> | wc -l`（含 `cwd`/`rtd`/`txt`/`mem` 共享库，不计入 `nofile`，会导致严重虚高）。
