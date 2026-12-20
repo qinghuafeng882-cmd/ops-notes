@@ -201,6 +201,6 @@ sudo rm -f /tmp/demo.pcap
 
 起算日是 12-19。
 
-- [ ] D+1（12-20）
+- [x] D+1（12-20，2/2（合并复习，六题合计 6.0/6，不是本篇单独 6 题）；准确讲清 `tcpdump` 位于网卡驱动与本机防火墙之间从而排除半路/安全组丢包指向本机 `DROP`，以及 `REJECT` 回 `ICMP` vs 无监听回 `TCP RST` 的报文区别；口述可补充 `Flags [R.]` 与 `ICMP unreachable - admin prohibited filter`）
 - [ ] D+3（12-22）
 - [ ] D+7（12-26）
