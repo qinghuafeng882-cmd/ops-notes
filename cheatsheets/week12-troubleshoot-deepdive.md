@@ -64,3 +64,23 @@
   - 交互式 Shell 经 `PAM` 读取 `/etc/security/limits.conf`，用 `ulimit -Sn` / `ulimit -Hn` 查看与临调（子 Shell `( ulimit -Sn 32; ... )` 不污染外层）。
   - `systemd` 服务由 `PID 1` 直接拉起不走 `PAM`，彻底忽略 `limits.conf`；须用 `sudo systemctl edit <服务>` 写 `[Service]` 下 `LimitNOFILE=<值>` 或 `LimitNOFILE=<软>:<硬>`（临时验证可用 `systemd-run -p LimitNOFILE=4096:65536`），真实生效值**只认 `/proc/<PID>/limits`**。
 - **真实句柄统计铁律**：统计 **`/proc/<PID>/fd`** 条目数；严禁直接用 `lsof -p <PID> | wc -l`（含 `cwd`/`rtd`/`txt`/`mem` 共享库，不计入 `nofile`，会导致严重虚高）。
+
+## `systemd` 与 `cgroup v2` 资源硬隔离、局部 `OOM` 与限频熔断（12-21，`node1`）
+
+> 验证统一层级：`findmnt -no FSTYPE /sys/fs/cgroup`（`cgroup2`）。Docker `--memory`/`--cpus` 与 K8s `resources.limits` 底层均依赖 `cgroup v2`。
+
+| `systemd` 指令 | 底层 `cgroup v2` 文件 | 含义与超限行为 | 工程取舍 |
+|---|---|---|---|
+| `MemoryHigh=` | `memory.high` | 内存**软上限**（强力回收并拖慢进程，不直接 OOM） | 官方推荐第一道缓冲防线 |
+| `MemoryMax=` | `memory.max` | 内存**硬上限**（回收无果即触发组内局部 `OOM killer`） | 防单服务泄漏拖垮整机 |
+| `MemorySwapMax=` | `memory.swap.max` | 组内 Swap 上限；设 `0` 禁止换页 | 延迟敏感服务（Redis/DB）或 OOM 复现常设 `0`，防换页拖慢磁盘 I/O |
+| `CPUQuota=` | `cpu.max` | 按单核 `100%` 计的 CPU 硬配额（`20%`=0.2 核，`200%`=2 核） | `cpu` 控制器按需启用，配额生效后生成 `cpu.max`（`<配额μs> <周期μs>`，如 `20000 100000`） |
+| `OOMPolicy=` | systemd 单元策略 | 组内进程 OOM 后的动作：`continue`（默认）/`stop`/`kill` | 多进程服务设 `kill` 可防半死不活僵尸态 |
+
+- **局部 `OOM` 内核取证铁律**：整机 `free -h` `available` 充裕仍可能发生局部 OOM；应用无退出日志因内核直接发 **`SIGKILL`（`9` 号信号，容器退出码 `137`）**无法捕获。查 `sudo journalctl -k | grep -i -E 'oom|killed|constraint|memory cgroup'`：
+  - `constraint=CONSTRAINT_MEMCG`（局部 cgroup 超限）vs `CONSTRAINT_NONE`（整机物理内存耗尽）；
+  - `oom_memcg=` 直接指明撞墙单元/容器路径；耗内存看 **`anon-rss`** 而非 `total-vm`；进程优先级调整值见 `/proc/<PID>/oom_score_adj`（`-1000` 豁免）。
+- **CPU 节流（Throttling）排查**：查看 `/sys/fs/cgroup/.../cpu.stat` 中 **`nr_periods`**（调度周期总数，`nr` = `number of`）、**`nr_throttled`**（被强制限流周期数）与 **`throttled_usec`**（累计挂起微秒数），用于定位平均 CPU 不高但接口 **`P99`**（第 99 百分位延迟）周期性卡顿。
+- **崩溃自愈限频熔断（防重启风暴）**：
+  - 真实 `.service` 单元中 `StartLimitIntervalSec=` 与 `StartLimitBurst=` 写在 **`[Unit]`** 段，`Restart=on-failure` 与 `RestartSec=` 写在 **`[Service]`** 段（`systemd-run -p` 临时演练可直接传）；
+  - 触发熔断时日志见 `Start request repeated too quickly.`（新版 `systemd` 自动重启熔断后 `Result` 保留原始根因如 `exit-code`）；修好后须执行 **`sudo systemctl reset-failed <服务>`** 清零失败与限频计数器。

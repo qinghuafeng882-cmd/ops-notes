@@ -107,6 +107,7 @@
 | W12 | 12-18 | W12 综合模拟面试 ③（38.0/40）：网络/HA/SELinux、LVM/救援/SSH、Shell/Ansible/Python | [链接](labs/2026-12-18-w12-mock-interview-3.md) |
 | W12 | 12-19 | W12 纯技术拔高专题（一）：Linux `tcpdump` 抓包实战（`REJECT`/`RST`/`DROP`/`.pcap`）与 TCP 状态机（`TIME_WAIT`/`CLOSE_WAIT`）排障 | [链接](labs/2026-12-19-tcpdump-tcp-states.md) |
 | W12 | 12-20 | W12 纯技术拔高专题（二）：`strace` 系统调用追踪与文件描述符上限（`EMFILE` / `ulimit` vs `systemd` `LimitNOFILE`） | [链接](labs/2026-12-20-strace-fd-limitnofile.md) |
+| W12 | 12-21 | W12 纯技术拔高专题（三）：`systemd` 与 `cgroup v2` 资源硬隔离（`MemoryMax`/`CPUQuota`）、局部 `OOM`（`CONSTRAINT_MEMCG`）与重启限频熔断 | [链接](labs/2026-12-21-systemd-cgroupv2-oom-cpuquota.md) |
 
 ## 后期课程路线调整（W8–W12）
 
