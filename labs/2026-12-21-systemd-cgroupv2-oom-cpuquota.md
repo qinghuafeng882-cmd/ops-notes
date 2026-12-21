@@ -133,6 +133,6 @@ systemctl is-active crash-demo.service || true     # inactive
 
 起算日是 12-21。
 
-- [ ] D+1（12-22）
+- [x] D+1（12-22，2/2（合并复习，六题合计 6.0/6，不是本篇单独 6 题）；精准答出 `StartLimitIntervalSec=`/`StartLimitBurst=` 写在 `[Unit]` 段，并准确区分 `MemoryHigh=` 软限与 `MemoryMax=` 硬限触发 `OOM killer`；口述可补 `MemoryMax=` 回收无果后才强杀）
 - [ ] D+3（12-24）
 - [ ] D+7（12-28）
