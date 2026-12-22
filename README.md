@@ -108,6 +108,7 @@
 | W12 | 12-19 | W12 纯技术拔高专题（一）：Linux `tcpdump` 抓包实战（`REJECT`/`RST`/`DROP`/`.pcap`）与 TCP 状态机（`TIME_WAIT`/`CLOSE_WAIT`）排障 | [链接](labs/2026-12-19-tcpdump-tcp-states.md) |
 | W12 | 12-20 | W12 纯技术拔高专题（二）：`strace` 系统调用追踪与文件描述符上限（`EMFILE` / `ulimit` vs `systemd` `LimitNOFILE`） | [链接](labs/2026-12-20-strace-fd-limitnofile.md) |
 | W12 | 12-21 | W12 纯技术拔高专题（三）：`systemd` 与 `cgroup v2` 资源硬隔离（`MemoryMax`/`CPUQuota`）、局部 `OOM`（`CONSTRAINT_MEMCG`）与重启限频熔断 | [链接](labs/2026-12-21-systemd-cgroupv2-oom-cpuquota.md) |
+| W12 | 12-22 | W12 纯技术拔高专题（四）：Linux 内核参数调优（`sysctl`）与 `TCP` 全连接队列溢出排障（`ss -lnt`/`nstat -az`/`somaxconn` 截断与 `/etc/sysctl.d/`） | [链接](labs/2026-12-22-sysctl-tcp-listen-queue.md) |
 
 ## 后期课程路线调整（W8–W12）
 

@@ -84,3 +84,22 @@
 - **崩溃自愈限频熔断（防重启风暴）**：
   - 真实 `.service` 单元中 `StartLimitIntervalSec=` 与 `StartLimitBurst=` 写在 **`[Unit]`** 段，`Restart=on-failure` 与 `RestartSec=` 写在 **`[Service]`** 段（`systemd-run -p` 临时演练可直接传）；
   - 触发熔断时日志见 `Start request repeated too quickly.`（新版 `systemd` 自动重启熔断后 `Result` 保留原始根因如 `exit-code`）；修好后须执行 **`sudo systemctl reset-failed <服务>`** 清零失败与限频计数器。
+
+## Linux 内核参数调优（`sysctl`）与 `TCP` 全连接队列排障（12-22，`node1`）
+
+> 底层映射：`sysctl` 参数把 `.` 换成 `/` 即 `/proc/sys/` 对应文件（如 `vm.swappiness` ↔ `/proc/sys/vm/swappiness`）。
+
+| 命令 / 指标 / 参数 | 作用与排障要点 |
+|---|---|
+| `ss -lnt`（`LISTEN` 态） | `Recv-Q` = 当前全连接队列排队等 `accept()` 的**连接数**；`Send-Q` = 全连接队列最大容量 `min(应用 listen(backlog), net.core.somaxconn)`（区别于 `ESTAB` 态 `Recv-Q` 为待 `read()` **字节数**） |
+| `nstat -az \| grep -E 'TcpExtListenOverflows\|TcpExtListenDrops'` | `-a` 看开机累计绝对值（默认看增量），`-z` 打印值为 `0` 的计数器防 `grep` 搜空；`TcpExt` = `/proc/net/netstat` 扩展统计 |
+| `TcpExtListenOverflows` vs `TcpExtListenDrops` | `Overflows` 专计全连接队列溢出；`Drops` 为监听态总丢弃超集（`Drops >= Overflows`）。两者**同步涨** = 全连接队列溢出；仅 `Drops` 涨 = 内存不足等其他监听异常 |
+| `net.core.somaxconn` | 全连接队列系统级天花板（Rocky 10 默认 `4096`）。**木桶短板**：Nginx 默认 `backlog=511`、`sshd=128`，内核与业务须配合调大；**且仅对新调用 `listen()` 的监听套接字生效**，已运行服务须重启/重监听 |
+| `net.ipv4.tcp_max_syn_backlog` | 半连接队列（`SYN Queue`）上限（`node1` 默认 `128`），高并发须与 `somaxconn` 配合调大 |
+| `net.ipv4.tcp_abort_on_overflow` | 全连接队列在第 3 步 `ACK` 溢出时的动作：`0`（默认）静默丢第 3 步 `ACK` 致客户端卡顿重试；`1` 立刻回 `RST` 报 `Connection reset by peer` |
+| `net.ipv4.ip_local_port_range` / `tcp_tw_reuse` | 主动建连临时源端口范围（默认 `32768 60999`）；`tcp_tw_reuse` 现代内核默认 `2`（仅 `loopback` 复用，`1` 全局启用，`0` 禁用） |
+| `vm.swappiness` | 匿名页换出到 `Swap` 积极程度（默认 `60`，数据库/缓存常调低如 `1`/`10`） |
+| `sudo sysctl -w k=v` vs `/etc/sysctl.d/99-*.conf` + `sudo sysctl --system` | `-w` 临时改内存（重启失效）；持久化写 `/etc/sysctl.d/` 并用 `--system` 按目录顺序全量重载（`/usr/lib/sysctl.d/` → `/etc/sysctl.d/` → `/etc/sysctl.conf`，后覆盖前，老 `/etc/sysctl.conf` 建议留空；删文件后需显式 `sysctl -w` 恢复内存值） |
+
+- **两个底层实证细节**：① 内核判满为严格大于（`sk_ack_backlog > sk_max_ack_backlog`），故 `Send-Q=2` 时 `Recv-Q` 可达 `3`；② 全连接队列已满时，新来的第 1 步 `SYN` 在 `tcp_conn_request` 阶段即被直接丢弃（客户端卡 `SYN-SENT`）并累加 `ListenOverflows`/`ListenDrops`。
+- **`accept()` vs `read()`**：`accept()` 操作监听套接字，从全连接队列取新连接并分配新 `FD`（消费 `LISTEN Recv-Q`）；`read()`/`recv()` 操作具体已建连套接字，读走客户端发来的字节数据（消费 `ESTAB Recv-Q`）。
