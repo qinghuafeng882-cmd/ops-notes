@@ -162,6 +162,6 @@ sysctl vm.swappiness net.core.somaxconn             # vm.swappiness = 60 / net.c
 
 起算日是 12-22。
 
-- [ ] D+1（12-23）
+- [x] D+1（12-23，3.0/3（合并复习，五题合计 4.0/5，不是本篇单独 5 题）；答对 `LISTEN`/`ESTAB` `Recv-Q` 区分（`accept()` 连接数 vs `read()` 字节数）、`somaxconn` 仅在重启/重新监听时生效、`tcp_abort_on_overflow=0` 静默丢第 3 步 `ACK` 并累加 `ListenOverflows`/`ListenDrops`；口述可顺带补出调用 `listen()` 系统调用的时机细节）
 - [ ] D+3（12-25）
 - [ ] D+7（12-29）

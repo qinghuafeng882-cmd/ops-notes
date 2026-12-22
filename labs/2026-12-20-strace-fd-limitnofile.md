@@ -159,5 +159,5 @@ sudo lsof -p "$NGINX_PID" | head -n 15
 起算日是 12-20。
 
 - [x] D+1（12-21，2.5/4（合并复习，五题合计 3.0/5，不是本篇单独 5 题）；答对 `ptrace` 底层机制与 `-o` 落盘隔离；扣分点：Q1 忘记 `LimitNOFILE=` 正确拼写（写为 `LimitOFile`，扣 1 分）、Q3 仅笼统答出“会漏掉其他调用”，漏答 `curl` 非阻塞 `connect()` 先返回 `EINPROGRESS` 而真实 `ECONNREFUSED` 出现在后续 `getsockopt(..., SO_ERROR)`（扣 0.5 分），两项滚入 `D+3（12-23）` 重点复测）
-- [ ] D+3（12-23）
+- [x] D+3（12-23，1.0/2（合并复习，五题合计 4.0/5，不是本篇单独 5 题）；扣分点：Q1 记住全部字母但大小写错误（写为 `LimitnoFile`，正确为 `LimitNOFILE=`，`systemd` 严格区分大小写，扣 0.5 分）、Q2 答出非阻塞 `connect()` 立刻返回，但漏答 `connect()` 返回 `EINPROGRESS` 与真实 `ECONNREFUSED` 出现在后续 `getsockopt(..., SO_ERROR)`（扣 0.5 分），两项滚入 `D+7（12-27）` 终测清零）
 - [ ] D+7（12-27）
