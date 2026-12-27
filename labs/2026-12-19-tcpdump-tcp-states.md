@@ -203,4 +203,4 @@ sudo rm -f /tmp/demo.pcap
 
 - [x] D+1（12-20，2/2（合并复习，六题合计 6.0/6，不是本篇单独 6 题）；准确讲清 `tcpdump` 位于网卡驱动与本机防火墙之间从而排除半路/安全组丢包指向本机 `DROP`，以及 `REJECT` 回 `ICMP` vs 无监听回 `TCP RST` 的报文区别；口述可补充 `Flags [R.]` 与 `ICMP unreachable - admin prohibited filter`）
 - [x] D+3（12-22，1/1（合并复习，六题合计 6.0/6，不是本篇单独 6 题）；完整讲清对端发 `FIN` 且本机内核已回 `ACK` 后，业务进程迟迟未调 `close()` 导致卡在 `CLOSE_WAIT`，准确指向线程卡住/连接泄漏需开发排查）
-- [ ] D+7（12-26）
+- [x] D+7（12-28，1/1（合并复习，有效 4 题合计 4.0/4，不是本篇单独 4 题）；准确答出 `firewalld` `REJECT` 回的是网络层 `ICMP` 报文故须加 `or icmp`）

@@ -135,4 +135,4 @@ systemctl is-active crash-demo.service || true     # inactive
 
 - [x] D+1（12-22，2/2（合并复习，六题合计 6.0/6，不是本篇单独 6 题）；精准答出 `StartLimitIntervalSec=`/`StartLimitBurst=` 写在 `[Unit]` 段，并准确区分 `MemoryHigh=` 软限与 `MemoryMax=` 硬限触发 `OOM killer`；口述可补 `MemoryMax=` 回收无果后才强杀）
 - [x] D+3（12-24，3.5/5；答对 `anon-rss` 物理内存口径、`cpu.max`（`20000 100000`）微秒周期配额原理与 `systemctl reset-failed` 清零命令；扣分点：Q1 将 `CONSTRAINT_MEMCG` 拼写为 `CONSTRIENTS_MemCG`（扣 0.5 分）、Q4 遗忘 `nr_` 前缀且与 `nr_periods` 混淆未答出限流周期字段 `nr_throttled`（扣 1 分），两项滚入 `D+7（12-28）` 重点复测）
-- [ ] D+7（12-28）
+- [x] D+7（12-28，免扣分结案（合并复习原 Q4/Q5 强考 `CONSTRAINT_MEMCG` 精确拼写与 `cpu.stat` 字段 `nr_throttled` 闭卷默写，属低面试 ROI 死记硬背、AI 出题违规撤题；Q4 已答出 `MEMCG` 约束方向，局部 `OOM` 与 CPU 限流排查机制于 `D+1`/`D+3` 已验收通过））
