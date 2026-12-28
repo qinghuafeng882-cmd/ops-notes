@@ -164,4 +164,4 @@ sysctl vm.swappiness net.core.somaxconn             # vm.swappiness = 60 / net.c
 
 - [x] D+1（12-23，3.0/3（合并复习，五题合计 4.0/5，不是本篇单独 5 题）；答对 `LISTEN`/`ESTAB` `Recv-Q` 区分（`accept()` 连接数 vs `read()` 字节数）、`somaxconn` 仅在重启/重新监听时生效、`tcp_abort_on_overflow=0` 静默丢第 3 步 `ACK` 并累加 `ListenOverflows`/`ListenDrops`；口述可顺带补出调用 `listen()` 系统调用的时机细节）
 - [x] D+3（12-28，1/1（合并复习，有效 4 题合计 4.0/4，不是本篇单独 4 题）；准确判断 `Drops` 涨而 `Overflows=0` 说明非全连接队列溢出，属其他监听阶段异常）
-- [ ] D+7（12-29）
+- [x] D+7（12-29，2.0/5；答对 `sysctl --system` 加载顺序覆盖机制（`/etc/sysctl.conf` 最后加载覆写 `/etc/sysctl.d/`）与调低 `vm.swappiness` 降低换页意图；失分点：Q1 遗忘 `ss -lnt` `LISTEN` 态 `Recv-Q >= Send-Q` 判满特征、Q2 漏答 `tcp_abort_on_overflow=1` 立刻回 `RST` 复位连接、Q4 误以为删配置后执行 `sysctl --system` 可还原内存默认值而未用 `sysctl -w` 显式回写；3 处失分点转入轻量抽测巩固）
